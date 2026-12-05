@@ -229,7 +229,7 @@ const Som = (() => {
       const ok = liberada(i);
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'cartao-oficina' + (feita ? ' feita' : '') + (o.chefao ? ' cartao-chefao' : '');
+      b.className = 'cartao-oficina' + (feita ? ' feita' : '') + (o.chefao ? ' cartao-chefao' : '') + (emDesenvolvimento(i) ? ' em-desenvolvimento' : '');
       b.disabled = !ok;
       b.innerHTML = `<span class="num">Oficina ${i + 1}${o.trilha ? ' · ' + escapar(o.trilha) : ''}</span><h3>${escapar(o.titulo)}</h3><p>${escapar(o.resumo)}</p>
         <span class="status">${emDesenvolvimento(i) ? '🚧 Em desenvolvimento' : feita ? `${estrelasHTML(feita)} Jogar de novo` : ok ? 'Começar ▶' : '🔒 Conclua a oficina anterior'}</span>`;
