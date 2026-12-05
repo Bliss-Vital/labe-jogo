@@ -139,6 +139,11 @@ h1, h2, h3 { font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: .0
 .cartao-oficina h3 { font-size: 1.3rem; }
 .cartao-oficina p { margin: 0; line-height: 1.45; font-size: .95rem; color: var(--tinta-suave); flex: 1; }
 .cartao-oficina:disabled p { color: #937da8; }
+/* oficina em desenvolvimento (só na versão publicada): fica em preto e branco */
+.cartao-oficina.em-desenvolvimento { filter: grayscale(1); background: #3a3a3a; border-color: #555; color: #c8c8c8; }
+.cartao-oficina.em-desenvolvimento .num,
+.cartao-oficina.em-desenvolvimento p,
+.cartao-oficina.em-desenvolvimento .status { color: #a8a8a8; }
 .cartao-oficina .status { font-weight: 700; font-size: .95rem; color: var(--roxo); }
 .cartao-oficina.feita .status { color: var(--ok); }
 .cartao-oficina.cartao-chefao:not(:disabled) { background: #fff0d2; border-color: #8f1f2a; box-shadow: inset 0 0 0 var(--px) #f6c38a, var(--sombra); }
