@@ -50,6 +50,10 @@ const Som = (() => {
   const MODO_LIVRE = /[?&#]livre\b/.test(location.search + location.hash);
   // digitado no lugar do nome, libera todas as oficinas (fica salvo até trocar de nome)
   const CODIGO_LIVRE = '123juliavital';
+  // oficinas ainda em desenvolvimento: ficam travadas para todo mundo na versão publicada (branch main),
+  // até com o código ou o ?livre. Na branch jogo-desenvolvimento esta lista não existe.
+  // Quando uma oficina ficar pronta, tire o id dela daqui.
+  const EM_DESENVOLVIMENTO = new Set(['eq1', 'm1', 'a1', 'osc1']);
 
   // ---------------------------------------------------------------- progresso salvo
   function carregar() {
@@ -209,7 +213,8 @@ const Som = (() => {
 
   // ---------------------------------------------------------------- mapa das oficinas
   // uma oficina já concluída continua liberada, mesmo que entre uma oficina nova antes dela
-  const liberada = i => MODO_LIVRE || estado.livre || i === 0 || !!estado.concluidas[OFICINAS[i].id] || !!estado.concluidas[OFICINAS[i - 1].id];
+  const emDesenvolvimento = i => EM_DESENVOLVIMENTO.has(OFICINAS[i].id);
+  const liberada = i => !emDesenvolvimento(i) && (MODO_LIVRE || estado.livre || i === 0 || !!estado.concluidas[OFICINAS[i].id] || !!estado.concluidas[OFICINAS[i - 1].id]);
   function abrirMapa() {
     fecharModal();
     Bancada.parar();
@@ -227,7 +232,7 @@ const Som = (() => {
       b.className = 'cartao-oficina' + (feita ? ' feita' : '') + (o.chefao ? ' cartao-chefao' : '');
       b.disabled = !ok;
       b.innerHTML = `<span class="num">Oficina ${i + 1}${o.trilha ? ' · ' + escapar(o.trilha) : ''}</span><h3>${escapar(o.titulo)}</h3><p>${escapar(o.resumo)}</p>
-        <span class="status">${feita ? `${estrelasHTML(feita)} Jogar de novo` : ok ? 'Começar ▶' : '🔒 Conclua a oficina anterior'}</span>`;
+        <span class="status">${emDesenvolvimento(i) ? '🚧 Em desenvolvimento' : feita ? `${estrelasHTML(feita)} Jogar de novo` : ok ? 'Começar ▶' : '🔒 Conclua a oficina anterior'}</span>`;
       b.addEventListener('click', () => iniciarOficina(i));
       lista.appendChild(b);
     });
@@ -331,6 +336,7 @@ const Som = (() => {
   }
 
   function iniciarOficina(indice, passoInicial = 0) {
+    if (emDesenvolvimento(indice)) { abrirMapa(); return; }
     fecharModal();
     const o = OFICINAS[indice];
     Object.assign(cena, { indice, oficina: o, i: passoInicial, erros: 0, monitora: null, grupo: null, ilustracao: null, cenario: null, esperando: null, aoAvancar: null });
@@ -641,7 +647,7 @@ const Som = (() => {
     Som.tocar('sucesso');
     confete();
     const ultima = i === OFICINAS.length - 1;
-    const proxima = !ultima ? `<button class="btn" id="btn-proxima">Próxima oficina ▶</button>` : `<button class="btn" id="btn-ver-cert">Ver meu certificado</button>`;
+    const proxima = !ultima ? (emDesenvolvimento(i + 1) ? '' : `<button class="btn" id="btn-proxima">Próxima oficina ▶</button>`) : `<button class="btn" id="btn-ver-cert">Ver meu certificado</button>`;
     const comentario = cena.erros === 0 ? 'Sem nenhum erro nas perguntas!' : `Você errou ${cena.erros} ${cena.erros === 1 ? 'vez' : 'vezes'} e seguiu em frente. É assim que se aprende!`;
     const titulo = o.chefao ? 'Chefão vencido!' : `Oficina ${i + 1} concluída!`;
     const m = modal(`<div class="palco-mini">${spriteJogadora(3)}</div><h2>${titulo}</h2>${estrelasHTML(estrelas)}<p><strong>${escapar(o.titulo)}</strong></p><p>${comentario}</p>
