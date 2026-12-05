@@ -8,8 +8,7 @@ de 5 V, resistores, LEDs, fios, multímetro, um **motor CC** e um **Arduino UNO*
 calcula tensões e correntes: o LED acende, fica fraquinho, ou **queima** se faltar o resistor; o motor
 gira mais rápido ou mais devagar conforme a tensão, no sentido que a corrente manda.
 
-**Jogar online:** <https://bliss-vital.github.io/labe-jogo/> (também em
-<https://claude.ai/artifact/NtjfM2VXytDxKJUL2JiBXj>)
+**Jogar online:** <https://bliss-vital.github.io/labe-jogo/> 
 
 O que cada oficina ensina, quem conduz e quais são os desafios está em [`CONTEUDO.md`](CONTEUDO.md).
 O que mudou em cada versão do jogo está em [`MUDANCAS.md`](MUDANCAS.md).
