@@ -48,6 +48,12 @@ as oficinas ficam liberadas neste navegador até alguém entrar com outro nome o
 
 ## Como editar o conteúdo
 
+O jeito mais fácil: abra `ferramentas/editor.html` no Edge (dois cliques). Lá dá para mudar as falas, as
+perguntas e quem aparece em cada oficina, e o nome, a cor e o desenho de cada pessoa da equipe. O botão
+**Salvar** grava em `js/historia.js`. Depois de mudar o formato do arquivo, rode `node ferramentas/testar-editor.js`.
+
+Ou edite os arquivos direto:
+
 | O que mudar | Arquivo |
 | --- | --- |
 | Falas, perguntas, ordem das oficinas, nomes das monitoras | `js/historia.js` |

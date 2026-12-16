@@ -9,8 +9,14 @@
  *                      fios, motor, buzzer e arduino (true/false); multimetro: true (só mede
  *                      tensão) ou 'seletor' (a participante gira entre V⎓ e Ω)
  *   dicas              lista de dicas do botão "Pedir dica" (uma por clique)
- *   verificar(c)       devolve true quando o desafio foi cumprido
- *   dicaAoVivo(c)      (opcional) comentário da monitora sobre a montagem atual
+ *   verificar(c)       devolve true quando o desafio foi cumprido. O jogo só confere quando a
+ *                      participante aperta o botão "Conferir" (ver conferirMontagem, no fim do arquivo)
+ *   conferir(c)        (opcional) chamado quando ela aperta "Conferir" e verificar(c) deu false:
+ *                      devolve o texto da monitora dizendo o que está errado ou faltando nesta
+ *                      montagem (ex.: "falta o resistor", "a fonte está desligada"), ou nada se não
+ *                      tiver nada específico a dizer; aí vale uma frase geral que manda reler o objetivo
+ *   dicaAoVivo(c)      (opcional) comentário da monitora sobre a montagem atual, que aparece
+ *                      sozinho a cada mudança (sem precisar apertar "Conferir")
  *   semFonte           (opcional) o desafio é feito com a fonte desligada (medir resistência):
  *                      a dicaAoVivo também aparece com ela desligada
  *   aoConcluir(c)      (opcional) guarda valores para usar na história, ex.: {medidaV: '3,2'}
@@ -109,6 +115,47 @@ function dicaArduino(c, pino) {
   return null;
 }
 
+// ---------------------------------------------------------------- frases do botão "Conferir"
+// Peças que faltam na placa (as queimadas não contam). precisa: { resistor: 2, led: 1, fio: 1, ... }
+function faltaPeca(c, precisa) {
+  for (const [tipo, n] of Object.entries(precisa)) {
+    const tem = c.pecas.filter(p => p.tipo === tipo && !p.queimado).length;
+    if (tem >= n) continue;
+    if (tipo === 'fio') return 'Faltam os **fios**! São eles que levam o + e o − da fonte até as colunas das peças.';
+    const nome = { led: 'LED', resistor: 'resistor', motor: 'motor', buzzer: 'buzzer' }[tipo];
+    if (n === 1) return `Ainda falta o **${nome}** na placa. Pegue na gaveta e encaixe!`;
+    return `Esse desafio precisa de **${n} ${tipo === 'led' ? 'LEDs' : nome + 'es'}**, e por enquanto tem ${tem} na placa.`;
+  }
+  return null;
+}
+const fonteDesligada = c => (c.ligada ? null : 'A montagem está aí, mas a **fonte está desligada**! Clique em “Ligar fonte” e confira de novo.');
+const pontasSoltas = (c, onde) => (c.sondas.v && c.sondas.p ? null : `Falta encostar as **pontas do multímetro**: ${onde}.`);
+// desafios de medir resistência: seletor, fonte, pontas e o valor que apareceu no visor
+function conferirOhms(c, alvo, sobreValor) {
+  if (c.modo !== 'Ω') return 'O seletor do multímetro está em **V⎓**, que mede tensão. Clique nele para girar até **Ω**.';
+  if (c.ligada) return '**Desligue a fonte!** O ohmímetro usa a bateria dele para medir, e com a fonte ligada a leitura não vale.';
+  const soltas = pontasSoltas(c, 'uma em cada extremidade dos resistores');
+  if (soltas) return soltas;
+  if (c.leitura === Infinity) return 'O visor mostra **OL**: não tem caminho entre as pontas. Confira se os resistores se encontram numa mesma coluna e se as pontas estão nas extremidades.';
+  if (c.leitura !== null && c.leitura < 1) return 'O visor mostra 0: as duas pontas estão no mesmo ponto. Coloque uma em cada extremidade dos resistores.';
+  return `O multímetro mostra **${Arte.ohms(Math.round(c.leitura))}**, e o objetivo é **${alvo}**. ${sobreValor}`;
+}
+// desafios de medir tensão no divisor
+function conferirDivisor(c, nResist) {
+  const falta = faltaPeca(c, { resistor: nResist }) || fonteDesligada(c);
+  if (falta) return falta;
+  if (c.modo !== 'V') return 'O seletor está em **Ω**, que mede resistência. Para medir tensão, clique nele e volte para **V⎓**.';
+  return pontasSoltas(c, 'a **preta** na trilha − e a **vermelha** no ponto do meio, entre os resistores');
+}
+
+// desafios do Arduino: o que falta no código, ou o código ainda não foi enviado
+function conferirArduino(c, pino) {
+  const d = dicaArduino(c, pino);
+  if (d) return d.texto;
+  if (c.arduino && !c.arduino.rodando) return 'Falta **enviar o código**: clique em “▶ Enviar código para o Arduino”.';
+  return null;
+}
+
 const DESAFIOS = {
   'primeira-peca': {
     titulo: 'Seu primeiro componente',
@@ -121,6 +168,11 @@ const DESAFIOS = {
       'Os 5 furos de uma mesma coluna (a até e) são ligados por dentro. Se as duas pernas ficarem na mesma coluna, o resistor fica em curto e não serve pra nada.',
     ],
     verificar: c => c.pecas.some(p => p.tipo === 'resistor' && p.valor === 220 && !c.mesmaColuna(p)),
+    conferir(c) {
+      const rs = c.pecas.filter(p => p.tipo === 'resistor');
+      if (!rs.length) return 'Ainda não tem nenhum resistor na placa. Clique no de **220 Ω** na gaveta e depois em dois furos.';
+      if (!rs.some(p => p.valor === 220)) return 'Esse não é o de 220 Ω! Confere as cores: o de 220 Ω é **vermelho, vermelho, marrom**.';
+    },
     dicaAoVivo(c) {
       if (c.pecas.some(p => p.tipo === 'resistor' && p.valor !== 220)) return { tipo: 'aviso', texto: 'Esse resistor não é o de 220 Ω. Confere as cores: o de 220 Ω é **vermelho, vermelho, marrom**.' };
     },
@@ -139,6 +191,8 @@ const DESAFIOS = {
       'Lembre: a perna **longa** do LED (+) fica do lado do positivo. Se ele não acender, selecione o LED e clique em “Inverter”.',
     ],
     verificar: c => acesos(c).length > 0,
+    conferir: c => faltaPeca(c, { led: 1, resistor: 1, fio: 1 }) || fonteDesligada(c) ||
+      'O LED ainda não acendeu. Siga o caminho com o dedo: trilha + → fio → resistor → LED (perna longa primeiro) → fio → trilha −. Tem algum pedaço faltando?',
     sucesso: 'AAAAH, acendeu! Esse é o “olá, mundo” da eletrônica! A corrente saiu do +, passou pelo resistor, pelo LED e voltou para o −.',
   },
 
@@ -153,6 +207,12 @@ const DESAFIOS = {
       'Use o resistor de 220 Ω ou de 100 Ω. Com dois LEDs, sobra menos tensão para o resistor, então a corrente fica menor.',
     ],
     verificar: c => ledsEmSerie(c),
+    conferir(c) {
+      const falta = faltaPeca(c, { led: 2, resistor: 1, fio: 1 }) || fonteDesligada(c);
+      if (falta) return falta;
+      if (acesos(c).length >= 2 && ledsEmParalelo(c)) return 'Os dois acenderam, mas estão **em paralelo**, cada um no seu caminho. Em série, a corrente passa por um LED e **depois** pelo outro.';
+      return 'Os dois LEDs ainda não acendem juntos. Monte um caminho só: + → resistor → LED 1 → LED 2 → −, com a perna curta do LED 1 na **mesma coluna** da perna longa do LED 2.';
+    },
     dicaAoVivo(c) {
       if (!c.res) return;
       if (acesos(c).length >= 2 && ledsEmParalelo(c)) return { tipo: 'aviso', texto: 'Os dois acenderam, mas estão **em paralelo** (cada um no seu caminho). Em série, a corrente passa por um LED e **depois** pelo outro.' };
@@ -173,6 +233,12 @@ const DESAFIOS = {
       'Os dois caminhos começam na trilha + e terminam na trilha −. Assim a tensão é a mesma para os dois.',
     ],
     verificar: c => ledsEmParalelo(c),
+    conferir(c) {
+      const falta = faltaPeca(c, { led: 2, resistor: 1, fio: 1 }) || fonteDesligada(c);
+      if (falta) return falta;
+      if (acesos(c).length >= 2 && ledsEmSerie(c)) return 'Eles estão **em série**, num caminho só. Em paralelo, cada LED precisa do seu próprio caminho entre o + e o −.';
+      return 'Ainda não estão os dois LEDs acesos. Cada um precisa de um caminho completo: trilha + → resistor → LED → trilha −.';
+    },
     dicaAoVivo(c) {
       if (!c.res) return;
       if (acesos(c).length >= 2 && ledsEmSerie(c)) return { tipo: 'aviso', texto: 'Eles estão **em série** (um caminho só). Em paralelo, cada LED precisa do seu próprio caminho entre o + e o −.' };
@@ -193,6 +259,13 @@ const DESAFIOS = {
       'Vermelha na coluna da perna **longa** do LED, preta na coluna da perna **curta**. E a fonte precisa estar ligada!',
     ],
     verificar: c => acesos(c).some(l => sondasEm(c, l.peca)),
+    conferir(c) {
+      const falta = faltaPeca(c, { led: 1, resistor: 1, fio: 1 }) || fonteDesligada(c);
+      if (falta) return falta;
+      if (!acesos(c).length) return 'O LED ainda não acendeu. Primeiro o circuito precisa funcionar, depois a gente mede!';
+      return pontasSoltas(c, 'a **vermelha** do lado da perna longa do LED e a **preta** do lado da perna curta') ||
+        'As pontas ainda não estão nas pernas do LED: a **vermelha** vai na coluna da perna longa e a **preta** na coluna da perna curta.';
+    },
     dicaAoVivo(c) {
       if (!c.res || c.leitura === null) return;
       const led = acesos(c)[0];
@@ -219,6 +292,15 @@ const DESAFIOS = {
       'Mova as pontas: clique na ponta vermelha da gaveta e escolha um furo da coluna do resistor mais perto do +. Depois a preta, do outro lado do resistor.',
     ],
     verificar: c => acesos(c).length > 0 && c.leitura > 0.05 && c.res.resistores.some(r => Math.abs(r.corrente) > 0.0005 && sondasNosLados(c, r.peca)),
+    conferir(c) {
+      const falta = fonteDesligada(c);
+      if (falta) return falta;
+      if (!acesos(c).length) return 'O LED apagou! O circuito precisa continuar funcionando enquanto a gente mede.';
+      const soltas = pontasSoltas(c, 'uma de cada lado do **resistor**');
+      if (soltas) return soltas;
+      if (c.leitura !== null && c.leitura < -0.05) return 'Deu **negativo**: as pontas estão invertidas. A vermelha vai do lado do resistor que está mais perto do +.';
+      return 'As pontas ainda não estão uma de cada lado do **resistor**. Vermelha na coluna do resistor mais perto do +, preta na coluna do outro lado.';
+    },
     dicaAoVivo(c) {
       if (c.res && c.leitura !== null && c.leitura < -0.05) return { tipo: 'aviso', texto: 'Deu negativo: inverta as pontas! A vermelha vai do lado mais positivo.' };
     },
@@ -244,6 +326,7 @@ const DESAFIOS = {
       'Quais dois valores da gaveta somam 3200 Ω? Depois, uma ponta do multímetro na primeira coluna da fileira e a outra na última.',
     ],
     verificar: c => medidaOhms(c) && nResistores(c) >= 2 && perto(c.leitura, 3200, 0.01),
+    conferir: c => faltaPeca(c, { resistor: 2 }) || conferirOhms(c, '3,2 kΩ', 'Em série os valores se **somam**: quais dois resistores da gaveta dão 3200 Ω juntos?'),
     dicaAoVivo(c) {
       const o = dicaOhmimetro(c);
       if (o) return o;
@@ -265,6 +348,9 @@ const DESAFIOS = {
       'Para medir: uma ponta na coluna onde os resistores começam e a outra na coluna onde eles terminam. Seletor em **Ω** e fonte desligada.',
     ],
     verificar: c => medidaOhms(c) && nResistores(c) >= 2 && perto(c.leitura, 500, 0.015),
+    conferir: c => faltaPeca(c, { resistor: 2 }) || conferirOhms(c, '500 Ω', medidaOhms(c) && c.leitura > 1000
+      ? 'Em paralelo o resultado fica **menor** que o menor resistor: confira se os dois ligam as **mesmas duas colunas**.'
+      : 'Lembre: dois resistores **iguais** em paralelo valem a **metade** de um.'),
     dicaAoVivo(c) {
       const o = dicaOhmimetro(c);
       if (o) return o;
@@ -291,6 +377,14 @@ const DESAFIOS = {
       if (!c.res || c.modo !== 'V' || c.leitura === null) return false;
       const { cima, baixo } = ladosDoDivisor(c);
       return cima.length > 0 && baixo.length > 0 && pretaNoNegativo(c) && c.leitura >= 2.4 && c.leitura <= 2.6;
+    },
+    conferir(c) {
+      const falta = conferirDivisor(c, 2);
+      if (falta) return falta;
+      const { cima, baixo } = ladosDoDivisor(c);
+      if (!cima.length || !baixo.length) return 'Os dois resistores precisam ficar **em série entre o + e o −**, e a ponta vermelha vai no **ponto do meio**, onde eles se encontram.';
+      if (!pretaNoNegativo(c)) return 'Deixe a ponta **preta** no **−** (trilha azul) e a vermelha no ponto do meio.';
+      return `O meio do divisor está com **${fmt(c.leitura)} V**, e o objetivo é **2,5 V**. Para dar metade da fonte, os dois resistores precisam ter o **mesmo valor**.`;
     },
     dicaAoVivo(c) {
       const v = dicaVoltimetro(c);
@@ -326,6 +420,15 @@ const DESAFIOS = {
       const { cima, baixo } = ladosDoDivisor(c);
       return cima.length > 0 && baixo.length > 1 && pretaNoNegativo(c) && c.leitura >= 2.3 && c.leitura <= 2.55;
     },
+    conferir(c) {
+      const falta = conferirDivisor(c, 2);
+      if (falta) return falta;
+      const { cima, baixo } = ladosDoDivisor(c);
+      if (!cima.length || !baixo.length) return 'O divisor se desfez! Os dois resistores precisam continuar em série entre o + e o −, com a ponta vermelha no ponto do meio.';
+      if (!pretaNoNegativo(c)) return 'Deixe a ponta **preta** no **−** (trilha azul) e a vermelha no ponto do meio.';
+      if (baixo.length < 2) return 'Ainda falta a **carga**: um resistor do **ponto do meio** até a **trilha −**, em paralelo com o resistor de baixo.';
+      if (c.leitura < 2.3) return `Com essa carga a saída caiu para **${fmt(c.leitura)} V**, e precisa ficar acima de 2,3 V. Experimente uma carga de resistência **maior**.`;
+    },
     dicaAoVivo(c) {
       const v = dicaVoltimetro(c);
       if (v) return v;
@@ -353,6 +456,8 @@ const DESAFIOS = {
       'Montou tudo? Agora é só ligar a fonte!',
     ],
     verificar: c => girando(c).length > 0,
+    conferir: c => faltaPeca(c, { motor: 1, fio: 1 }) || fonteDesligada(c) ||
+      'O motor ainda não gira. Confira se um terminal recebe o **+** e o outro o **−**, cada um pelo seu fio, e se os dois terminais estão em colunas diferentes.',
     aoConcluir(c) {
       const m = girando(c)[0];
       sentidoInicial = m.sentido;
@@ -378,6 +483,13 @@ const DESAFIOS = {
       if (sentidoInicial === null) sentidoInicial = m.sentido; // retomou a oficina no meio
       return m.sentido !== sentidoInicial;
     },
+    conferir(c) {
+      const falta = faltaPeca(c, { motor: 1 }) || fonteDesligada(c);
+      if (falta) return falta;
+      const m = girando(c)[0];
+      if (!m) return 'O motor parou! Ele precisa continuar girando, só que para o **outro lado**.';
+      return `O motor ainda gira no mesmo sentido de antes (**${nomeSentido(m)}**). Selecione o motor e clique em **Inverter**, ou troque os fios do + e do − de lugar.`;
+    },
     sucesso: 'Agora ela gira para o outro lado! Com a polaridade invertida, a corrente passa ao contrário pela bobina e a força no motor também se inverte.',
   },
 
@@ -393,6 +505,12 @@ const DESAFIOS = {
       'Comece pelo resistor de **10 Ω**. Com um resistor grande demais, sobra tão pouca tensão que o motor nem sai do lugar.',
     ],
     verificar: c => girando(c).some(m => m.velocidade < 0.85 && resistorDoMotor(c, m)),
+    conferir(c) {
+      const falta = faltaPeca(c, { motor: 1, resistor: 1 }) || fonteDesligada(c);
+      if (falta) return falta;
+      if (!girando(c).length) return 'O motor parou de vez: sobrou pouca tensão para ele. Use um resistor **menor**, como o de **10 Ω**.';
+      return 'O motor continua na velocidade cheia. O resistor precisa ficar **no mesmo caminho** do motor, em série: + → resistor → motor → −.';
+    },
     dicaAoVivo(c) {
       if (!c.res) return;
       const m = girando(c)[0];
@@ -421,6 +539,8 @@ const DESAFIOS = {
       'Repare no LED **L** da placa: ele também está ligado no pino 13 e pisca junto!',
     ],
     verificar: c => !!c.arduino && Object.values(c.arduino.piscadas).some(n => n >= 2),
+    conferir: c => faltaPeca(c, { led: 1, resistor: 1, fio: 1 }) || conferirArduino(c, 13) ||
+      'Ainda não vi o LED piscar. Confira se o caminho sai do **pino 13**, passa pelo resistor e pelo LED (perna longa primeiro) e volta para o **GND**. Depois espere ele piscar umas duas vezes.',
     dicaAoVivo: c => dicaArduino(c, 13),
     sucesso: 'Está piscando! Você acabou de programar um microcontrolador. Esse programa se chama **Blink** e é o primeiro que todo mundo faz com Arduino.',
   },
@@ -437,6 +557,8 @@ const DESAFIOS = {
       'Quer tocar uma nota? No loop(): **tone(8, 440);** (a nota lá) **delay(500); noTone(8); delay(500);**',
     ],
     verificar: c => !!c.arduino && Object.values(c.arduino.bipes).some(n => n >= 2),
+    conferir: c => faltaPeca(c, { buzzer: 1, fio: 1 }) || conferirArduino(c, 8) ||
+      'Ainda não ouvi o buzzer apitar duas vezes. Confira se a perna **+** dele recebe o **pino 8** e a **−** vai para o **GND**.',
     dicaAoVivo: c => {
       if (c.res && c.res.buzzers.some(z => z.invertido)) return { tipo: 'aviso', texto: 'O buzzer parece estar **ao contrário**: a perna + precisa ir para o lado do pino 8. Selecione e clique em “Inverter”.' };
       return dicaArduino(c, 8);
@@ -468,4 +590,18 @@ function dicaAutomatica(c, desafio) {
   const cargas = [...r.leds, ...r.motores];
   if (!c.arduino && cargas.length && !cargas.some(x => x.aceso || x.girando) && r.correnteFonte < 1e-4) return { tipo: 'info', texto: 'A fonte está ligada, mas não sai corrente: o circuito ainda está **aberto**. Confira se existe um caminho completo do + até o −.' };
   return null;
+}
+
+// Botão "Conferir" da bancada: o desafio só é concluído quando a participante aperta.
+// Devolve { certo: true } ou { tipo, texto } com o que está errado ou faltando, nesta ordem:
+// 1) os avisos de segurança e de montagem de dicaAutomatica (curto, LED queimado ou ao contrário...);
+// 2) o conferir(c) do desafio; 3) os comentários informativos de dicaAutomatica; 4) uma frase geral.
+const CONFERIR_GERAL = 'Hmm, ainda não está do jeito que o desafio pede. Releia o **objetivo** lá em cima com calma e, se quiser, aperte **Pedir dica**.';
+function conferirMontagem(c, desafio) {
+  if (desafio.verificar(c)) return { certo: true };
+  const auto = dicaAutomatica(c, desafio);
+  if (auto && auto.tipo !== 'info') return auto;
+  const especifico = desafio.conferir && desafio.conferir(c);
+  if (especifico) return { tipo: 'aviso', texto: especifico };
+  return auto || { tipo: 'info', texto: CONFERIR_GERAL };
 }

@@ -9,6 +9,7 @@
 <script src="../js/arduino.js"></script>
 <script src="../js/pwm.js"></script>
 <script src="../js/osciloscopio.js"></script>
+<script src="../js/medida.js"></script>
 <script src="../js/historia.js"></script>
 <script>
   // Nos testes, o nome do furo é o próprio nó; "S1#a" e "S1#b" são dois furos da mesma coluna.
@@ -407,6 +408,98 @@
     const r = jogarPWM(t => (t % 0.3) < 0.06);
     afirmar(!r.venceu && r.velocidade < 40, JSON.stringify(r));
     return `${r.velocidade}%`;
+  });
+
+  // ---------------------------------------------------------------- medir o resistor com o multímetro
+  teste('medida: 4,7 kΩ dá o mesmo valor nos dois sentidos das pontas', () => {
+    const ida = MedidaResistor.leitura({ modo: 'Ω', pontas: { v: 'a', p: 'b' }, valor: 4700 });
+    const volta = MedidaResistor.leitura({ modo: 'Ω', pontas: { v: 'b', p: 'a' }, valor: 4700 });
+    afirmar(ida === volta, `${ida} ≠ ${volta}`);
+    afirmar(Math.abs(ida - 4700) / 4700 < 0.05, 'fora dos 5%: ' + ida);
+    const [n1, u1] = MedidaResistor.visor(ida, 'Ω'), [n2, u2] = MedidaResistor.visor(volta, 'Ω');
+    afirmar(n1 === '4.68' && u1 === 'kΩ' && n2 === n1 && u2 === u1, `${n1} ${u1} / ${n2} ${u2}`);
+    return `${n1} ${u1} nos dois sentidos`;
+  });
+  teste('medida: no V⎓ marca 0 V, com ponta solta não mede, na mesma perna dá 0 Ω', () => {
+    const L = (modo, v, p) => MedidaResistor.leitura({ modo, pontas: { v, p }, valor: 4700 });
+    afirmar(L('V', 'a', 'b') === 0 && MedidaResistor.visor(0, 'V').join(' ') === '0.00 V', 'V⎓');
+    afirmar(L('Ω', 'a', null) === null && L('Ω', null, 'b') === null && MedidaResistor.visor(null, 'Ω')[0] === '- - -', 'ponta solta');
+    afirmar(L('Ω', 'a', 'a') === 0, 'mesma perna');
+  });
+  teste('medida: girar para Ω, encostar as pontas e trocar mostra o mesmo valor no visor', () => {
+    const painel = document.createElement('div');
+    document.body.appendChild(painel);
+    const ev = [];
+    MedidaResistor.iniciar(painel, {
+      valor: 4700, aoSeletor: () => ev.push('seletor'),
+      aoMedir: m => ev.push('medir ' + m.leitura.toFixed(1)), aoTrocar: m => ev.push('trocou ' + m.leitura.toFixed(1)),
+    });
+    const visor = () => painel.querySelector('.med-visor').textContent;
+    afirmar(painel.querySelector('.med-seta') && MedidaResistor.estado.fase === 'seletor', 'sem a seta no seletor');
+    MedidaResistor.pegar('v');
+    afirmar(!MedidaResistor.estado.segurando, 'pegou a ponta antes do Ω');
+    MedidaResistor.girar();
+    afirmar(MedidaResistor.estado.modo === 'Ω' && MedidaResistor.estado.fase === 'pontas', 'não foi para o Ω');
+    MedidaResistor.colocar('v', 'a');
+    afirmar(visor() === '- - -', 'mediu com uma ponta só');
+    MedidaResistor.colocar('p', 'b');
+    const ida = visor();
+    MedidaResistor.trocar();
+    const st = MedidaResistor.estado;
+    afirmar(st.pontas.v === 'b' && st.pontas.p === 'a', 'não trocou');
+    afirmar(ida === '4.68' && visor() === ida, `${ida} / ${visor()}`);
+    afirmar(ev.join(',') === 'seletor,medir 4681.2,trocou 4681.2', ev.join(','));
+    MedidaResistor.parar();
+    painel.remove();
+  });
+  teste('história: o resistor de 4,7 kΩ da oficina 2 tem a etapa de medir', () => {
+    const p = OFICINAS.flatMap(o => o.passos).find(q => q.tipo === 'resistor' && q.alvo === 4700);
+    afirmar(p && p.medir && p.medir.texto && p.medir.pontas && /polaridade/.test(p.medir.polaridade), 'sem medir');
+  });
+
+  // ---------------------------------------------------------------- botão Conferir da bancada
+  const LED_CERTO = () => pecas([F('TP', 'S1'), R('S1', 'S2', 220), L('S2', 'S3'), F('S3', 'TN')]);
+  teste('Conferir: montagem certa não conclui sozinha, só quando aperta', () => {
+    const c = ctx(LED_CERTO()), d = DESAFIOS['primeiro-led'];
+    // a cada mudança o jogo só mostra dicaAutomatica: ela não traz veredito de "funcionou"
+    const auto = dicaAutomatica(c, d);
+    afirmar(!auto || auto.tipo !== 'ok', 'a dica ao vivo concluiu sozinha');
+    afirmar(conferirMontagem(c, d).certo === true, 'Conferir não reconheceu a montagem certa');
+  });
+  teste('Conferir: LED e resistor sem fios → “faltam os fios”', () => {
+    const r = conferirMontagem(ctx(pecas([R('S1', 'S2', 220), L('S2', 'S3')])), DESAFIOS['primeiro-led']);
+    afirmar(!r.certo && /fios/.test(r.texto), r.texto);
+  });
+  teste('Conferir: montagem certa com a fonte desligada → “fonte está desligada”', () => {
+    const c = Object.assign(ctx(LED_CERTO()), { ligada: false, res: null });
+    const r = conferirMontagem(c, DESAFIOS['primeiro-led']);
+    afirmar(!r.certo && /fonte está desligada/.test(r.texto), r.texto);
+  });
+  teste('Conferir: LED ao contrário → avisa que está ao contrário', () => {
+    const r = conferirMontagem(ctx(pecas([F('TP', 'S1'), R('S1', 'S2', 220), L('S3', 'S2'), F('S3', 'TN')])), DESAFIOS['primeiro-led']);
+    afirmar(!r.certo && /ao contrário/.test(r.texto), r.texto);
+  });
+  teste('Conferir: série montada em paralelo → “em paralelo”', () => {
+    const c = ctx(pecas([R('TP', 'S1', 220), L('S1', 'TN'), R('TP', 'S2', 220), L('S2', 'TN', 'verde')]));
+    const r = conferirMontagem(c, DESAFIOS.serie);
+    afirmar(!r.certo && /em paralelo/.test(r.texto), r.texto);
+  });
+  teste('Conferir: 3,2 kΩ em série com os resistores errados mostra a leitura e o alvo', () => {
+    const lista = pecas([R('S1', 'S2', 1000), R('S2', 'S3', 4700)]);
+    const r = conferirMontagem(ctxOhm(lista, { v: 'S1', p: 'S3' }), DESAFIOS['equivalente-serie']);
+    afirmar(!r.certo && /5,7 kΩ/.test(r.texto) && /3,2 kΩ/.test(r.texto) && /somam/.test(r.texto), r.texto);
+    afirmar(conferirMontagem(ctxOhm(pecas([R('S1', 'S2', 1000), R('S2', 'S3', 2200)]), { v: 'S1', p: 'S3' }), DESAFIOS['equivalente-serie']).certo, 'não aceitou 1 k + 2,2 k');
+  });
+  teste('Conferir: divisor sem as pontas do multímetro → pede as pontas', () => {
+    const r = conferirMontagem(ctx(pecas([R('TP', 'S1', 1000), R('S1', 'TN', 1000)])), DESAFIOS.divisor);
+    afirmar(!r.certo && /pontas do multímetro/.test(r.texto), r.texto);
+  });
+  teste('Conferir: todo desafio tem conferir(c), e sem nada específico vale a frase geral', () => {
+    const sem = Object.keys(DESAFIOS).filter(k => typeof DESAFIOS[k].conferir !== 'function');
+    afirmar(!sem.length, 'sem conferir: ' + sem.join(', '));
+    const r = conferirMontagem(ctx(pecas([])), { verificar: () => false });
+    afirmar(r.texto === CONFERIR_GERAL && /objetivo/.test(r.texto) && /Pedir dica/.test(r.texto), r.texto);
+    return Object.keys(DESAFIOS).length + ' desafios';
   });
 
   const falhas = resultados.filter(r => r.startsWith('FALHA')).length;

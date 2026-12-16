@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor das oficinas — Jogo LABe</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --noite: #1d1030; --roxo: #663a94; --roxo-escuro: #3d1f5f; --lilas: #dcaaf0; --lilas-claro: #f2e3fa;
+    --creme: #fff6e8; --tinta: #24123a; --tinta-suave: #5f4d73; --rosa: #f39bc9; --rosa-escuro: #c2417f;
+    --ok: #1f9d5c; --ok-claro: #dcf5e7; --erro: #d63c4a; --erro-claro: #fde1e4; --aviso-claro: #fff0d2;
+    --f-pixel: 'Pixelify Sans', 'Courier New', monospace;
+    --f-texto: system-ui, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--noite); color: var(--tinta); font-family: var(--f-texto); font-size: 15px; font-variant-ligatures: none; }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  header {
+    position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 10px 16px; background: var(--roxo-escuro); color: var(--creme); border-bottom: 4px solid var(--tinta);
+  }
+  header h1 { font-family: var(--f-pixel); font-size: 22px; margin: 0 12px 0 0; }
+  #estado { font-size: 14px; opacity: .9; margin-right: auto; }
+  #estado.sujo { color: var(--rosa); opacity: 1; font-weight: 600; }
+  .btn {
+    font-family: var(--f-pixel); font-size: 15px; padding: 6px 12px; cursor: pointer; color: var(--tinta);
+    background: var(--creme); border: 3px solid var(--tinta); box-shadow: 3px 3px 0 rgba(8, 2, 16, .55);
+  }
+  .btn:hover { background: #fff; }
+  .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 rgba(8, 2, 16, .55); }
+  .btn.rosa { background: var(--rosa); }
+  .btn.mini { font-size: 13px; padding: 2px 7px; box-shadow: 2px 2px 0 rgba(8, 2, 16, .4); border-width: 2px; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .aviso { margin: 12px 16px 0; padding: 10px 14px; border: 3px solid var(--tinta); background: var(--aviso-claro); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .aviso.erro { background: var(--erro-claro); }
+  .aviso.ok { background: var(--ok-claro); }
+  .aviso span { margin-right: auto; }
+  main { display: grid; grid-template-columns: 260px 1fr; gap: 16px; padding: 16px; align-items: start; }
+  nav { position: sticky; top: 70px; display: flex; flex-direction: column; gap: 6px; }
+  nav .item {
+    text-align: left; padding: 8px 10px; background: var(--lilas-claro); border: 3px solid var(--tinta); cursor: pointer;
+    font-family: var(--f-pixel); font-size: 15px; line-height: 1.2;
+  }
+  nav .item small { display: block; font-family: var(--f-texto); font-size: 12px; color: var(--tinta-suave); }
+  nav .item.atual { background: var(--rosa); }
+  nav .item.problema::after { content: ' ⚠'; color: var(--erro); }
+  nav hr { border: 0; border-top: 2px dashed var(--lilas); width: 100%; margin: 6px 0; }
+  .janela { background: var(--creme); border: 4px solid var(--tinta); box-shadow: 6px 6px 0 rgba(8, 2, 16, .55); padding: 16px; }
+  .janela h2 { font-family: var(--f-pixel); margin: 0 0 12px; font-size: 24px; }
+  .campos { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; align-items: center; }
+  label.rot { font-weight: 600; color: var(--tinta-suave); font-size: 13px; }
+  input[type=text], input[type=number], textarea, select { border: 2px solid var(--tinta); background: #fff; padding: 5px 7px; width: 100%; }
+  textarea { resize: vertical; min-height: 54px; line-height: 1.35; }
+  input[type=number] { width: 90px; }
+  .elenco { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 3px; border: 2px solid var(--tinta); background: #fff; font-size: 13px; }
+  .chip b { font-weight: 600; }
+  .problemas { margin: 12px 0 0; padding: 8px 12px 8px 30px; background: var(--erro-claro); border: 2px solid var(--erro); }
+  .passos { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .passo { border: 3px solid var(--tinta); background: #fff; padding: 10px; display: grid; grid-template-columns: 74px 1fr; gap: 10px; }
+  .passo.tipo-quiz { background: #f7f0ff; }
+  .passo.tipo-desafio, .passo.tipo-resistor, .passo.tipo-pwm, .passo.tipo-osciloscopio { background: #eef7f1; }
+  .passo.com-erro { border-color: var(--erro); }
+  .lado { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .num { font-family: var(--f-pixel); font-size: 18px; }
+  .rosto { width: 66px; height: 54px; background-repeat: no-repeat; image-rendering: pixelated; border: 2px solid var(--tinta); background-color: var(--lilas-claro); }
+  .rosto.vazio { display: grid; place-items: center; font-size: 26px; }
+  .corpo { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+  .linha { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .linha > label { display: inline-flex; gap: 5px; align-items: center; font-size: 13px; color: var(--tinta-suave); }
+  .linha select { width: auto; }
+  .ferramentas { margin-left: auto; display: flex; gap: 4px; }
+  .badge { font-family: var(--f-pixel); font-size: 13px; background: var(--roxo); color: var(--creme); padding: 1px 8px; }
+  .previa { font-size: 13px; color: var(--tinta-suave); padding: 4px 8px; border-left: 4px solid var(--lilas); background: #fcf8ff; }
+  .previa b { color: var(--rosa-escuro); }
+  .ilus { width: 280px; border: 2px solid var(--tinta); background: var(--creme); padding: 2px; }
+  .ilus svg { width: 100%; height: auto; display: block; }
+  .opcoes { display: flex; flex-direction: column; gap: 6px; border-left: 4px solid var(--roxo); padding-left: 8px; }
+  .opcao { display: grid; grid-template-columns: 80px 44px 150px 1fr 1.6fr auto; gap: 6px; align-items: center; }
+  .opcao .icone { width: 44px; height: 36px; border: 1px solid var(--lilas); background: #fff; }
+  .opcao .icone svg { width: 100%; height: 100%; }
+  .opcao.certa input[type=text] { border-color: var(--ok); background: var(--ok-claro); }
+  .grupo { display: flex; flex-wrap: wrap; gap: 4px; }
+  .grupo button { font-size: 12px; padding: 2px 6px; border: 2px solid var(--tinta); background: #fff; cursor: pointer; }
+  .grupo button.sim { background: var(--rosa); }
+  .json.erro { border-color: var(--erro); background: var(--erro-claro); }
+  .entre { display: flex; justify-content: center; gap: 6px; opacity: .35; }
+  .entre:hover, .entre:focus-within { opacity: 1; }
+  .pers { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .card { border: 3px solid var(--tinta); background: #fff; padding: 10px; display: grid; grid-template-columns: 100px 1fr; gap: 10px; }
+  .card .sprite { width: 96px; height: 96px; image-rendering: pixelated; background-repeat: no-repeat; background-color: var(--lilas-claro); border: 2px solid var(--tinta); }
+  .card .campos { grid-template-columns: 54px 1fr; }
+  .card .linha { flex-wrap: nowrap; }
+  .card .onde { grid-column: 1 / -1; font-size: 12px; color: var(--tinta-suave); }
+  .ajuda { font-size: 13px; color: var(--tinta-suave); margin: 0 0 10px; line-height: 1.4; }
+  code { background: var(--lilas-claro); padding: 0 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Editor das oficinas</h1>
+  <span id="estado">Tudo salvo</span>
+  <button class="btn" id="btn-desfazer" disabled title="Ctrl+Z fora das caixas de texto">↶ Desfazer</button>
+  <a class="btn" href="../index.html" target="_blank" style="text-decoration:none">Abrir o jogo ↗</a>
+  <button class="btn" id="btn-baixar" title="Baixa uma cópia de historia.js sem mexer no arquivo do jogo">Baixar cópia</button>
+  <button class="btn rosa" id="btn-salvar">💾 Salvar em js/historia.js</button>
+</header>
+<div id="avisos"></div>
+<main>
+  <nav id="menu"></nav>
+  <section id="conteudo"></section>
+</main>
+
+<!-- o jogo de verdade: o editor lê o conteúdo e desenha as ilustrações com os mesmos arquivos -->
+<script src="../js/arte.js"></script>
+<script src="../js/simulador.js"></script>
+<script src="../js/desafios.js"></script>
+<script src="../js/osciloscopio.js"></script>
+<script src="../js/historia.js"></script>
+<script src="editor-serializar.js"></script>
+<script>
+'use strict';
+/* global Arte, DESAFIOS, PERSONAGENS, OFICINAS, Serializar */
+const RASCUNHO = 'editor-labe-rascunho';
+const ESPECIAIS = { narrador: 'Narrador', voce: 'Você (a jogadora)' };
+const CENARIOS = ['corredor', 'laboratorio', 'computadores'];
+const ICONES = ['resistor', 'led', 'capacitor', 'multimetro', 'fonte', 'protoboard', 'arduino', 'buzzer', 'motor', 'sensor-ultrassonico', 'servo']
+  .filter(n => Arte.icone(n) !== Arte.icone('nenhum'));
+const TIPOS = { fala: 'Fala', quiz: 'Pergunta', desafio: 'Desafio na bancada', resistor: 'Montar resistor', pwm: 'Minijogo PWM', osciloscopio: 'Minijogo osciloscópio' };
+// campos que têm caixa própria; o resto vai para "Outros campos"
+const PROPRIOS = ['tipo', 'quem', 'texto', 'pergunta', 'opcoes', 'ilustracao', 'cenario', 'sozinha', 'grupo', 'id', 'sucesso', 'dica'];
+
+const copiar = x => JSON.parse(JSON.stringify(x));
+const original = { PERSONAGENS: copiar(PERSONAGENS), OFICINAS: copiar(OFICINAS) };
+let dados = copiar(original);
+let salvo = JSON.stringify(dados);
+let atual = 0; // índice da oficina, ou 'personagens'
+let historico = [];
+let arquivo = null; // FileSystemFileHandle de js/historia.js
+
+// ---------------------------------------------------------------- utilidades
+function el(tag, attrs = {}, ...filhos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'html') e.innerHTML = v;
+    else if (k === 'value') e.value = v;
+    else if (k === 'selected' || k === 'checked' || k === 'disabled') e.setAttribute(k, '');
+    else if (k in e && typeof v !== 'string') e[k] = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const f of filhos.flat()) if (f !== null && f !== undefined && f !== false) e.append(f);
+  return e;
+}
+const escapar = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const formatar = s => escapar(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\{nome\}/g, '<i>Ana</i>');
+const nomeDe = id => ESPECIAIS[id] || (dados.PERSONAGENS[id] ? dados.PERSONAGENS[id].nome + (id.endsWith('-robotica') ? ' (robótica)' : '') : `⚠ ${id}`);
+const tipoDe = p => p.tipo || 'fala';
+
+// folhas de sprites: quantos quadros de 32×32 cada uma tem
+const FOLHAS = { personagens: '../img/personagens.png', monitoras: '../img/monitoras.png', laura: '../img/laura.png', aline: '../img/aline.png' };
+const quadros = {};
+for (const [nome, src] of Object.entries(FOLHAS)) {
+  const img = new Image();
+  img.onload = () => { quadros[nome] = Math.max(1, Math.round(img.naturalWidth / img.naturalHeight)); desenhar(); };
+  img.src = src;
+}
+function spriteCSS(folha, quadro, escala, recorte = [0, 0, 32, 32]) {
+  const n = quadros[folha] || 1, [x, y] = recorte;
+  return `background-image:url('${FOLHAS[folha] || ''}');background-size:${n * 32 * escala}px ${32 * escala}px;` +
+    `background-position:${-(quadro * 32 + x) * escala}px ${-y * escala}px;transform:scaleX(-1)`;
+}
+function rosto(id) {
+  const p = dados.PERSONAGENS[id];
+  if (!p) return el('div', { class: 'rosto vazio', title: nomeDe(id || 'narrador') }, id === 'voce' ? '🙋' : '📜');
+  return el('div', { class: 'rosto', title: p.nome, style: spriteCSS(p.folha, p.sprite, 3, [6, 0, 22, 18]) });
+}
+
+// ---------------------------------------------------------------- mudanças, desfazer e rascunho
+function mudar(fn, redesenhar = true) {
+  historico.push(JSON.stringify(dados));
+  if (historico.length > 80) historico.shift();
+  fn();
+  depoisDeMudar(redesenhar);
+}
+// para digitação: guarda um ponto de desfazer só quando a pessoa começa a editar outra caixa
+let ultimaCaixa = null;
+function digitar(caixa, fn) {
+  if (ultimaCaixa !== caixa) { historico.push(JSON.stringify(dados)); ultimaCaixa = caixa; }
+  fn();
+  depoisDeMudar(false);
+}
+function depoisDeMudar(redesenhar) {
+  localStorage.setItem(RASCUNHO, JSON.stringify({ dados, base: JSON.stringify(original), quando: Date.now() }));
+  atualizarEstado();
+  if (redesenhar) desenhar(); else desenharMenu();
+}
+function desfazer() {
+  if (!historico.length) return;
+  dados = JSON.parse(historico.pop());
+  ultimaCaixa = null;
+  depoisDeMudar(true);
+}
+function atualizarEstado() {
+  const sujo = JSON.stringify(dados) !== salvo;
+  const e = document.getElementById('estado');
+  e.textContent = sujo ? '● Mudanças ainda não salvas no jogo (o rascunho fica guardado neste navegador)' : 'Tudo salvo';
+  e.classList.toggle('sujo', sujo);
+  document.getElementById('btn-desfazer').disabled = !historico.length;
+}
+window.addEventListener('beforeunload', e => { if (JSON.stringify(dados) !== salvo) e.preventDefault(); });
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); desfazer(); }
+});
+
+function avisar(texto, tipo = '', botoes = []) {
+  const caixa = document.getElementById('avisos');
+  const a = el('div', { class: `aviso ${tipo}` }, el('span', { html: texto }), ...botoes,
+    el('button', { class: 'btn mini', onclick: () => a.remove() }, 'Fechar'));
+  caixa.append(a);
+  return a;
+}
+
+// ---------------------------------------------------------------- conferência (igual ao teste do roteiro)
+function problemas(o) {
+  const lista = [];
+  o.passos.forEach((p, i) => {
+    const n = `Passo ${i + 1}`;
+    if (p.quem && !ESPECIAIS[p.quem] && !dados.PERSONAGENS[p.quem]) lista.push([i, `${n}: personagem “${p.quem}” não existe`]);
+    for (const g of p.grupo || []) if (!dados.PERSONAGENS[g]) lista.push([i, `${n}: “${g}” no grupo não existe`]);
+    if (p.tipo === 'desafio' && !DESAFIOS[p.id]) lista.push([i, `${n}: desafio “${p.id}” não existe`]);
+    if (p.ilustracao && !Arte.ilustracao(p.ilustracao)) lista.push([i, `${n}: ilustração “${p.ilustracao}” não existe`]);
+    if (p.tipo === 'quiz') {
+      if (!p.pergunta) lista.push([i, `${n}: pergunta vazia`]);
+      if (!(p.opcoes || []).some(op => op.certa)) lista.push([i, `${n}: nenhuma opção marcada como certa`]);
+      if ((p.opcoes || []).length < 2) lista.push([i, `${n}: a pergunta precisa de pelo menos 2 opções`]);
+    }
+    if (!p.tipo && !p.texto) lista.push([i, `${n}: fala sem texto`]);
+  });
+  return lista;
+}
+
+// ---------------------------------------------------------------- menu
+function desenharMenu() {
+  const menu = document.getElementById('menu');
+  menu.replaceChildren(
+    el('button', { class: 'item' + (atual === 'personagens' ? ' atual' : ''), onclick: () => ir('personagens') },
+      '👩‍🔬 Equipe (personagens)', el('small', {}, `${Object.keys(dados.PERSONAGENS).length} personagens`)),
+    el('hr'),
+    ...dados.OFICINAS.map((o, i) => el('button', {
+      class: 'item' + (atual === i ? ' atual' : '') + (problemas(o).length ? ' problema' : ''), onclick: () => ir(i),
+    }, `${i + 1}. ${o.titulo || '(sem título)'}`, el('small', {}, `${o.passos.length} passos · ${o.id}`))),
+    el('button', { class: 'btn mini', onclick: novaOficina }, '+ Nova oficina'),
+  );
+}
+function ir(i) { atual = i; ultimaCaixa = null; desenhar(); window.scrollTo(0, 0); }
+
+function desenhar() {
+  desenharMenu();
+  const c = document.getElementById('conteudo');
+  c.replaceChildren(atual === 'personagens' ? telaPersonagens() : telaOficina(atual));
+  atualizarEstado();
+}
+
+// ---------------------------------------------------------------- oficina
+function telaOficina(i) {
+  const o = dados.OFICINAS[i];
+  if (!o) { atual = 0; return telaOficina(0); }
+  const probs = problemas(o);
+  const comErro = new Set(probs.map(p => p[0]));
+  const contagem = {};
+  for (const p of o.passos) for (const q of [p.quem, ...(p.grupo || [])]) if (q && dados.PERSONAGENS[q]) contagem[q] = (contagem[q] || 0) + 1;
+
+  const campo = (rot, k, area = false) => [
+    el('label', { class: 'rot' }, rot),
+    el(area ? 'textarea' : 'input', {
+      type: 'text', value: o[k] || '', rows: 2,
+      oninput: e => digitar(`of-${i}-${k}`, () => { if (e.target.value || k !== 'chefao') o[k] = e.target.value; else delete o[k]; }),
+    }),
+  ];
+  return el('div', { class: 'janela' },
+    el('h2', {}, `Oficina ${i + 1}`),
+    el('div', { class: 'campos' },
+      ...campo('Título', 'titulo'), ...campo('Resumo', 'resumo', true), ...campo('id', 'id'),
+      ...campo('Chefão', 'chefao'),
+    ),
+    el('p', { class: 'ajuda' }, 'O id liga a oficina ao progresso salvo das jogadoras: só troque numa oficina nova. Chefão vazio = oficina sem barra de vida.'),
+    el('div', { class: 'linha' },
+      el('button', { class: 'btn mini', disabled: i === 0, onclick: () => mudar(() => { dados.OFICINAS.splice(i - 1, 0, ...dados.OFICINAS.splice(i, 1)); atual = i - 1; }) }, '↑ Subir oficina'),
+      el('button', { class: 'btn mini', disabled: i === dados.OFICINAS.length - 1, onclick: () => mudar(() => { dados.OFICINAS.splice(i + 1, 0, ...dados.OFICINAS.splice(i, 1)); atual = i + 1; }) }, '↓ Descer oficina'),
+      el('button', { class: 'btn mini', onclick: () => apagarOficina(i) }, '🗑 Apagar oficina'),
+    ),
+    el('h3', {}, 'Personagens desta oficina'),
+    el('div', { class: 'elenco' }, ...Object.entries(contagem).map(([id, n]) =>
+      el('span', { class: 'chip' }, rosto(id), el('b', {}, nomeDe(id)), `${n} ${n === 1 ? 'vez' : 'vezes'}`))),
+    probs.length ? el('ul', { class: 'problemas' }, ...probs.map(([, t]) => el('li', {}, t))) : null,
+    el('div', { class: 'passos' },
+      entre(o, 0),
+      ...o.passos.flatMap((p, j) => [cartaoPasso(o, p, j, comErro.has(j)), entre(o, j + 1)]),
+    ),
+  );
+}
+
+function entre(o, j) {
+  const novo = p => mudar(() => o.passos.splice(j, 0, p));
+  const ultimo = o.passos[j - 1] || o.passos[j] || {};
+  const quem = ultimo.quem && ultimo.quem !== 'narrador' ? ultimo.quem : Object.keys(dados.PERSONAGENS)[0];
+  return el('div', { class: 'entre' },
+    el('button', { class: 'btn mini', onclick: () => novo({ quem, texto: '' }) }, '+ Fala'),
+    el('button', { class: 'btn mini', onclick: () => novo({ tipo: 'quiz', quem, pergunta: '', opcoes: [{ texto: '', certa: true, resposta: '' }, { texto: '', resposta: '' }] }) }, '+ Pergunta'),
+    el('button', { class: 'btn mini', onclick: () => novo({ tipo: 'desafio', id: Object.keys(DESAFIOS)[0] }) }, '+ Desafio'),
+  );
+}
+
+// três estados: a chave não existe (continua o que estava), null (tira) ou um valor
+function seletorTresEstados(p, k, rotulos, desenharValor) {
+  const modo = !(k in p) ? 'continua' : p[k] === null ? 'tira' : 'valor';
+  return [
+    el('select', {
+      onchange: e => mudar(() => {
+        if (e.target.value === 'continua') delete p[k];
+        else if (e.target.value === 'tira') p[k] = null;
+        else p[k] = rotulos.padrao();
+      }),
+    }, ...[['continua', rotulos.continua], ['tira', rotulos.tira], ['valor', rotulos.valor]].map(([v, t]) =>
+      el('option', { value: v, selected: v === modo }, t))),
+    modo === 'valor' ? desenharValor() : null,
+  ];
+}
+
+function seletorQuem(p, k = 'quem') {
+  return el('select', { onchange: e => mudar(() => { p[k] = e.target.value; }) },
+    ...[...Object.keys(ESPECIAIS), ...Object.keys(dados.PERSONAGENS)].map(id => el('option', { value: id, selected: p[k] === id }, nomeDe(id))),
+    p[k] && !ESPECIAIS[p[k]] && !dados.PERSONAGENS[p[k]] ? el('option', { value: p[k], selected: true }, `⚠ ${p[k]}`) : null);
+}
+
+function caixaTexto(o, p, j, k, linhas = 2) {
+  const previa = el('div', { class: 'previa', html: formatar(p[k] || '') });
+  return [
+    el('textarea', {
+      rows: linhas, value: p[k] || '', placeholder: k === 'pergunta' ? 'A pergunta' : 'O que ela fala. **assim** fica em destaque, {nome} vira o nome da jogadora',
+      oninput: e => digitar(`${o.id}-${j}-${k}`, () => { p[k] = e.target.value; previa.innerHTML = formatar(p[k]); }),
+    }),
+  ].concat(/\*\*|\{nome\}/.test(p[k] || '') ? [previa] : []);
+}
+
+function cartaoPasso(o, p, j, erro) {
+  const t = tipoDe(p);
+  const passos = o.passos;
+  const mover = d => mudar(() => passos.splice(j + d, 0, ...passos.splice(j, 1)));
+  const ferramentas = el('span', { class: 'ferramentas' },
+    el('button', { class: 'btn mini', title: 'Subir', disabled: j === 0, onclick: () => mover(-1) }, '↑'),
+    el('button', { class: 'btn mini', title: 'Descer', disabled: j === passos.length - 1, onclick: () => mover(1) }, '↓'),
+    el('button', { class: 'btn mini', title: 'Duplicar', onclick: () => mudar(() => passos.splice(j + 1, 0, copiar(p))) }, '⧉'),
+    el('button', { class: 'btn mini', title: 'Apagar (dá para desfazer)', onclick: () => mudar(() => passos.splice(j, 1)) }, '🗑'),
+  );
+
+  const corpo = el('div', { class: 'corpo' });
+  const cabeca = el('div', { class: 'linha' }, el('span', { class: 'badge' }, TIPOS[t] || t));
+  if (t !== 'desafio') cabeca.append(el('label', {}, 'Quem:', seletorQuem(p)));
+  if (t === 'desafio') {
+    cabeca.append(el('label', {}, 'Qual:', el('select', { onchange: e => mudar(() => { p.id = e.target.value; }) },
+      ...Object.entries(DESAFIOS).map(([id, d]) => el('option', { value: id, selected: p.id === id }, `${d.titulo} (${id})`)),
+      DESAFIOS[p.id] ? null : el('option', { selected: true }, `⚠ ${p.id}`))));
+  }
+  cabeca.append(ferramentas);
+  corpo.append(cabeca);
+
+  if (t === 'quiz') corpo.append(...caixaTexto(o, p, j, 'pergunta'), opcoesQuiz(o, p, j));
+  else if (t !== 'desafio') corpo.append(...caixaTexto(o, p, j, 'texto', t === 'fala' ? 2 : 2));
+  if ('sucesso' in p) corpo.append(el('label', { class: 'rot' }, 'Quando ela acerta:'), ...caixaTexto(o, p, j, 'sucesso'));
+  if ('dica' in p) corpo.append(el('label', { class: 'rot' }, 'Dica:'), ...caixaTexto(o, p, j, 'dica', 1));
+
+  // cena: ilustração, cenário, grupo, sozinha
+  const ilus = p.ilustracao ? Arte.ilustracao(p.ilustracao) : '';
+  const nomesIlus = el('datalist', { id: `ilus-${o.id}-${j}` }, ...todasIlustracoes().map(n => el('option', { value: n })));
+  corpo.append(el('div', { class: 'linha' },
+    el('label', {}, 'Ilustração:', ...seletorTresEstados(p, 'ilustracao',
+      { continua: '— continua a mesma —', tira: '✕ tirar da tela', valor: 'mostrar…', padrao: () => 'agua' },
+      () => el('input', { type: 'text', value: p.ilustracao, list: nomesIlus.id, style: 'width:190px', onchange: e => mudar(() => { p.ilustracao = e.target.value.trim(); }) }))),
+    nomesIlus,
+    el('label', {}, 'Cenário:', el('select', { onchange: e => mudar(() => { if (e.target.value) p.cenario = e.target.value; else delete p.cenario; }) },
+      el('option', { value: '' }, '— continua —'), ...CENARIOS.map(c => el('option', { value: c, selected: p.cenario === c }, c)))),
+    el('label', { title: 'Tira a monitora da cena (ex.: no corredor)' },
+      el('input', { type: 'checkbox', checked: !!p.sozinha, onchange: e => mudar(() => { if (e.target.checked) p.sozinha = true; else delete p.sozinha; }) }), 'sozinha'),
+    el('label', {}, 'Grupo:', ...seletorTresEstados(p, 'grupo',
+      { continua: '— continua —', tira: '✕ desfaz o grupo', valor: 'várias juntas…', padrao: () => [] },
+      () => el('span', { class: 'grupo' }, ...Object.keys(dados.PERSONAGENS).map(id => el('button', {
+        class: p.grupo.includes(id) ? 'sim' : '',
+        onclick: () => mudar(() => { p.grupo = p.grupo.includes(id) ? p.grupo.filter(x => x !== id) : [...p.grupo, id]; }),
+      }, nomeDe(id)))))),
+  ));
+  if (ilus) corpo.append(el('div', { class: 'ilus', html: ilus }));
+
+  // o resto (alvo, faixa, sinal...) como JSON
+  const outros = Object.fromEntries(Object.entries(p).filter(([k]) => !PROPRIOS.includes(k)));
+  if (Object.keys(outros).length || ['resistor', 'pwm', 'osciloscopio'].includes(t)) {
+    const caixa = el('textarea', {
+      class: 'json', rows: Math.min(6, Object.keys(outros).length + 1), value: JSON.stringify(outros, null, 1).replace(/\n\s*/g, ' '),
+      onchange: e => {
+        let novo;
+        try { novo = JSON.parse(e.target.value || '{}'); if (!novo || typeof novo !== 'object' || Array.isArray(novo)) throw 0; } catch { e.target.classList.add('erro'); return; }
+        e.target.classList.remove('erro');
+        mudar(() => {
+          for (const k of Object.keys(p)) if (!PROPRIOS.includes(k)) delete p[k];
+          Object.assign(p, novo);
+        });
+      },
+    });
+    corpo.append(el('label', { class: 'rot' }, 'Outros campos (avançado, no formato JSON com aspas duplas):'), caixa);
+  }
+
+  return el('div', { class: `passo tipo-${t}` + (erro ? ' com-erro' : '') },
+    el('div', { class: 'lado' }, el('span', { class: 'num' }, j + 1), t === 'desafio' ? rosto(DESAFIOS[p.id] && DESAFIOS[p.id].monitora) : rosto(p.quem)),
+    corpo);
+}
+
+function opcoesQuiz(o, p, j) {
+  p.opcoes = p.opcoes || [];
+  return el('div', { class: 'opcoes' },
+    el('div', { class: 'opcao', style: 'font-size:12px;color:var(--tinta-suave)' }, el('span', {}, 'certa?'), el('span'), el('span', {}, 'figura'), el('span', {}, 'opção'), el('span', {}, 'comentário depois do clique'), el('span')),
+    ...p.opcoes.map((op, k) => el('div', { class: 'opcao' + (op.certa ? ' certa' : '') },
+      el('label', { style: 'font-size:13px' }, el('input', {
+        type: 'checkbox', checked: !!op.certa,
+        onchange: e => mudar(() => { if (e.target.checked) op.certa = true; else delete op.certa; }),
+      }), op.certa ? ' certa' : ' errada'),
+      el('span', { class: 'icone', html: op.icone ? Arte.icone(op.icone) : '' }),
+      el('select', { onchange: e => mudar(() => { if (e.target.value) op.icone = e.target.value; else delete op.icone; }) },
+        el('option', { value: '' }, '— sem figura —'), ...ICONES.map(n => el('option', { value: n, selected: op.icone === n }, n))),
+      el('input', { type: 'text', value: op.texto || '', oninput: e => digitar(`${o.id}-${j}-op${k}`, () => { op.texto = e.target.value; }) }),
+      el('input', { type: 'text', value: op.resposta || '', oninput: e => digitar(`${o.id}-${j}-re${k}`, () => { op.resposta = e.target.value; }) }),
+      el('button', { class: 'btn mini', title: 'Apagar opção', onclick: () => mudar(() => p.opcoes.splice(k, 1)) }, '✕'),
+    )),
+    el('div', {}, el('button', { class: 'btn mini', onclick: () => mudar(() => p.opcoes.push({ texto: '', resposta: '' })) }, '+ Opção')),
+    el('p', { class: 'ajuda', style: 'margin:0' }, 'No jogo, as opções aparecem embaralhadas.'),
+  );
+}
+
+let cacheIlus = null;
+function todasIlustracoes() {
+  if (!cacheIlus) {
+    const usadas = new Set();
+    for (const o of original.OFICINAS) for (const p of o.passos) if (p.ilustracao) usadas.add(p.ilustracao);
+    cacheIlus = [...usadas].sort();
+  }
+  return cacheIlus;
+}
+
+function novaOficina() {
+  mudar(() => {
+    let n = 1;
+    while (dados.OFICINAS.some(o => o.id === `nova${n}`)) n++;
+    dados.OFICINAS.push({ id: `nova${n}`, titulo: 'Nova oficina', resumo: '', passos: [{ cenario: 'laboratorio', quem: Object.keys(dados.PERSONAGENS)[0], texto: 'Oi, {nome}!' }] });
+    atual = dados.OFICINAS.length - 1;
+  });
+}
+function apagarOficina(i) {
+  const o = dados.OFICINAS[i];
+  const a = avisar(`Apagar a oficina <b>${escapar(o.titulo)}</b> com os ${o.passos.length} passos? Dá para desfazer depois.`, 'erro', [
+    el('button', { class: 'btn mini', onclick: () => { a.remove(); mudar(() => { dados.OFICINAS.splice(i, 1); atual = Math.max(0, i - 1); }); } }, 'Apagar'),
+  ]);
+}
+
+// ---------------------------------------------------------------- personagens
+function telaPersonagens() {
+  const usos = {};
+  dados.OFICINAS.forEach((o, i) => o.passos.forEach(p => {
+    for (const q of [p.quem, ...(p.grupo || [])]) if (q) (usos[q] = usos[q] || new Set()).add(i + 1);
+  }));
+  for (const d of Object.values(DESAFIOS)) (usos[d.monitora] = usos[d.monitora] || new Set());
+  const novoId = el('input', { type: 'text', placeholder: 'id da nova (ex.: bruna)', style: 'width:200px' });
+  return el('div', { class: 'janela' },
+    el('h2', {}, 'Equipe do LABe no jogo'),
+    el('p', { class: 'ajuda', html: 'Aqui você muda o nome, a cor e o desenho de cada pessoa da equipe. O <b>quadro</b> é a posição do desenho no arquivo de personagens (o 1º quadro é o 0). Os desenhos novos se fazem no Piskel e depois rodando <code>py ferramentas/importar_personagens.py</code>. Para trocar quem fala numa oficina, abra a oficina e mude o “Quem” da fala.' }),
+    el('div', { class: 'pers' }, ...Object.entries(dados.PERSONAGENS).map(([id, p]) => {
+      const onde = [...(usos[id] || [])].sort((a, b) => a - b);
+      const desafios = Object.values(DESAFIOS).filter(d => d.monitora === id).length;
+      const max = (quadros[p.folha] || 1) - 1;
+      return el('div', { class: 'card' },
+        el('div', { class: 'sprite', style: spriteCSS(p.folha, p.sprite, 3) }),
+        el('div', { class: 'campos' },
+          el('label', { class: 'rot' }, 'id'), el('code', {}, id),
+          el('label', { class: 'rot' }, 'Nome'), el('input', { type: 'text', value: p.nome, oninput: e => digitar(`p-${id}-nome`, () => { p.nome = e.target.value; }) }),
+          el('label', { class: 'rot' }, 'Cor'), el('input', { type: 'color', value: p.cor, onchange: e => mudar(() => { p.cor = e.target.value; }) }),
+          el('label', { class: 'rot' }, 'Arquivo'), el('select', { onchange: e => mudar(() => { p.folha = e.target.value; p.sprite = Math.min(p.sprite, (quadros[p.folha] || 1) - 1); }) },
+            ...Object.keys(FOLHAS).map(f => el('option', { value: f, selected: p.folha === f }, f))),
+          el('label', { class: 'rot' }, 'Quadro'), el('span', { class: 'linha' },
+            el('button', { class: 'btn mini', disabled: p.sprite <= 0, onclick: () => mudar(() => { p.sprite--; }) }, '‹'),
+            el('b', {}, `${p.sprite}`), `de 0 a ${max}`,
+            el('button', { class: 'btn mini', disabled: p.sprite >= max, onclick: () => mudar(() => { p.sprite++; }) }, '›')),
+        ),
+        el('div', { class: 'onde' }, onde.length ? `Aparece nas oficinas ${onde.join(', ')}` : 'Ainda não aparece em nenhuma oficina',
+          desafios ? ` · monitora de ${desafios} desafio${desafios > 1 ? 's' : ''} da bancada` : '',
+          !onde.length && !desafios ? el('button', { class: 'btn mini', style: 'margin-left:8px', onclick: () => mudar(() => { delete dados.PERSONAGENS[id]; }) }, 'Apagar') : null),
+      );
+    })),
+    el('div', { class: 'linha', style: 'margin-top:14px' }, novoId,
+      el('button', {
+        class: 'btn mini', onclick: () => {
+          const id = novoId.value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9-]/g, '-');
+          if (!id || dados.PERSONAGENS[id] || ESPECIAIS[id]) { novoId.classList.add('json', 'erro'); return; }
+          mudar(() => { dados.PERSONAGENS[id] = { nome: novoId.value.trim(), cor: '#7b3fb0', folha: 'personagens', sprite: 0 }; });
+        },
+      }, '+ Nova pessoa da equipe')),
+  );
+}
+
+// ---------------------------------------------------------------- salvar
+function textoNovo(cabecalho, eol) {
+  const texto = cabecalho + Serializar.corpo(dados.PERSONAGENS, dados.OFICINAS);
+  // confere antes de gravar: o texto gerado precisa voltar exatamente ao que está no editor
+  if (!Serializar.iguais(Serializar.ler(texto), { PERSONAGENS: dados.PERSONAGENS, OFICINAS: dados.OFICINAS })) throw new Error('conferencia');
+  return eol === '\r\n' ? texto.replace(/\n/g, '\r\n') : texto;
+}
+
+async function salvar() {
+  const todos = dados.OFICINAS.flatMap((o, i) => problemas(o).map(([, t]) => `Oficina ${i + 1}, ${t}`));
+  if (todos.length && !confirmarProblemas) {
+    const a = avisar(`Há ${todos.length} problema(s) que vão aparecer como erro no jogo: ${escapar(todos.slice(0, 3).join('; '))}${todos.length > 3 ? '…' : ''}`, 'erro', [
+      el('button', { class: 'btn mini', onclick: () => { a.remove(); confirmarProblemas = true; salvar(); } }, 'Salvar mesmo assim'),
+    ]);
+    return;
+  }
+  confirmarProblemas = false;
+  if (!window.showOpenFilePicker) { baixar(); return; }
+  try {
+    if (!arquivo) {
+      avisar('Na janela que abriu, escolha o arquivo <code>historia.js</code> dentro da pasta <code>js</code> do jogo.');
+      [arquivo] = await showOpenFilePicker({ id: 'labe-historia', types: [{ description: 'historia.js', accept: { 'text/javascript': ['.js'] } }] });
+    }
+    if ((await arquivo.requestPermission({ mode: 'readwrite' })) !== 'granted') throw new Error('permissao');
+    const noDisco = await (await arquivo.getFile()).text();
+    const cab = Serializar.cabecalho(noDisco);
+    if (cab) cabecalhoArquivo = cab;
+    if (arquivo.name !== 'historia.js' || cab === null) { arquivo = null; throw new Error('arquivo-errado'); }
+    // alguém mexeu no arquivo depois que o editor abriu (outro programa, git, outra aba)?
+    let lido;
+    try { lido = Serializar.ler(noDisco); } catch { lido = null; }
+    const ultimoSalvo = JSON.parse(salvo);
+    if (!lido || !Serializar.iguais(lido, ultimoSalvo)) throw new Error('mudou');
+    const texto = textoNovo(cab, noDisco.includes('\r\n') ? '\r\n' : '\n');
+    const w = await arquivo.createWritable();
+    await w.write(texto);
+    await w.close();
+    salvo = JSON.stringify(dados);
+    localStorage.removeItem(RASCUNHO);
+    atualizarEstado();
+    document.getElementById('avisos').replaceChildren();
+    avisar('Salvo em <code>js/historia.js</code>! Abra o jogo (ou recarregue a aba dele) para ver. Para publicar, ainda é preciso fazer o commit e o push.', 'ok');
+  } catch (e) {
+    if (e.name === 'AbortError') return;
+    const msg = {
+      'mudou': 'O <code>historia.js</code> mudou depois que o editor abriu (outra pessoa, outro programa ou troca de branch). Para não apagar essas mudanças, eu não salvei. Clique em <b>Baixar cópia</b> para guardar o seu trabalho, recarregue esta página e refaça as mudanças.',
+      'arquivo-errado': 'Esse não é o <code>js/historia.js</code> do jogo. Tente de novo e escolha o arquivo certo.',
+      'permissao': 'O navegador não deu permissão para gravar o arquivo. Tente de novo e clique em “Salvar alterações” quando ele perguntar.',
+      'conferencia': 'Algo deu errado ao montar o arquivo, e eu não salvei nada. Use <b>Baixar cópia</b> e me avise.',
+    }[e.message] || `Não consegui salvar (${escapar(e.message)}). Use <b>Baixar cópia</b>.`;
+    avisar(msg, 'erro');
+  }
+}
+let confirmarProblemas = false;
+let cabecalhoArquivo = null;
+
+function baixar() {
+  const cab = cabecalhoArquivo || Serializar.CABECALHO;
+  const blob = new Blob([textoNovo(cab, '\n')], { type: 'text/javascript' });
+  const a = el('a', { href: URL.createObjectURL(blob), download: 'historia.js' });
+  document.body.append(a); a.click(); a.remove();
+  avisar('Baixei uma cópia do <code>historia.js</code> na pasta Downloads. Para usar no jogo, troque o arquivo <code>js/historia.js</code> por ela.', 'ok');
+}
+
+// ---------------------------------------------------------------- começo
+document.getElementById('btn-salvar').addEventListener('click', salvar);
+document.getElementById('btn-baixar').addEventListener('click', baixar);
+document.getElementById('btn-desfazer').addEventListener('click', desfazer);
+
+(function rascunho() {
+  let r;
+  try { r = JSON.parse(localStorage.getItem(RASCUNHO)); } catch { r = null; }
+  if (!r || !r.dados || JSON.stringify(r.dados) === salvo) return;
+  const mesmaBase = r.base === JSON.stringify(original);
+  const hora = new Date(r.quando).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+  const a = avisar(`Você tem mudanças de ${hora} que não foram salvas no jogo.` +
+    (mesmaBase ? '' : ' <b>Atenção:</b> o <code>historia.js</code> mudou desde então; se continuar o rascunho e salvar, as mudanças novas do arquivo se perdem.'), '', [
+    el('button', { class: 'btn mini', onclick: () => { a.remove(); historico.push(JSON.stringify(dados)); dados = r.dados; if (!mesmaBase) salvo = JSON.stringify(original); depoisDeMudar(true); } }, 'Continuar o rascunho'),
+    el('button', { class: 'btn mini', onclick: () => { a.remove(); localStorage.removeItem(RASCUNHO); } }, 'Descartar'),
+  ]);
+})();
+// #personagens ou #3 no endereço abre direto essa tela
+if (location.hash === '#personagens') atual = 'personagens';
+else if (/^#\d+$/.test(location.hash)) atual = Math.min(dados.OFICINAS.length, +location.hash.slice(1)) - 1;
+desenhar();
+</script>
+</body>
+</html>

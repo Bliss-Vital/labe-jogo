@@ -249,6 +249,17 @@ h1, h2, h3 { font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: .0
 @keyframes perder-vida { 0%, 66% { background: #fff; } }
 .cena-palco.com-chefao .cena-ilustracao { top: calc(50% + 30px); max-height: calc(100% - 84px); }
 
+/* etapa do resistor: medir com o multímetro (medida.js) */
+.medida { display: flex; flex-direction: column; gap: 8px; }
+.cena-ilustracao svg.med-svg { touch-action: none; user-select: none; -webkit-user-select: none; max-height: calc(100cqh - 120px); background: #efe9f5; border: 3px solid var(--tinta); }
+.med-svg [data-acao]:focus { outline: none; }
+.med-svg [data-acao]:focus-visible > :first-child { stroke: #2364d2; stroke-width: 4; stroke-dasharray: 6 4; }
+.med-seta, .med-pulso { animation: piscar-seta .6s steps(1) infinite; }
+.med-rodape { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.med-dica { margin: 0; min-height: 1.4em; font-weight: 600; color: var(--tinta); flex: 1 1 18em; }
+.med-trocar { font-size: .95rem; padding: 6px 14px; }
+@media (prefers-reduced-motion: reduce) { .med-seta, .med-pulso { animation: none; } }
+
 /* minijogo: os botões do osciloscópio */
 .osc { display: flex; flex-direction: column; gap: 8px; }
 .osc-aparelho {
@@ -322,6 +333,7 @@ h1, h2, h3 { font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: .0
 .dica-monitora.erro { background: #fff1f3; box-shadow: inset 0 0 0 var(--px) var(--erro); }
 .dica-monitora.aviso { background: #fffaf0; box-shadow: inset 0 0 0 var(--px) #e7a43a; }
 .dica-monitora.ok { background: #f1fbf5; box-shadow: inset 0 0 0 var(--px) var(--ok); }
+.dica-monitora.tremer { animation: tremer .3s steps(4); }
 .dica-avatar { background: var(--lilas-claro); border: 3px solid var(--tinta); display: grid; place-items: end center; overflow: hidden; }
 .dica-nome { font-weight: 700; color: var(--roxo); }
 .dica-texto { margin: 2px 0 0; line-height: 1.45; font-size: .98rem; }
@@ -424,6 +436,7 @@ h1, h2, h3 { font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: .0
   .cena-ilustracao, .cena-ilustracao.alta { left: 12px; right: 12px; width: auto; padding: 8px; }
   /* no celular a tabela fica num tamanho legível e o painel rola */
   .cena-ilustracao.alta svg { min-width: 560px; max-height: none; }
+  .cena-ilustracao.alta svg.med-svg { min-width: 0; max-height: calc(100cqh - 130px); }
   .caixa-dialogo { gap: 10px; padding: 12px 12px 26px; width: calc(100% - 24px); margin: 10px auto 12px; }
   .dialogo-texto { font-size: 1.05rem; }
   .barra .titulo { font-size: .95rem; }
