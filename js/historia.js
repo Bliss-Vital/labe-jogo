@@ -18,6 +18,11 @@
  *       as opções aparecem embaralhadas; "resposta" é o comentário depois do clique
  *       opções com icone: 'resistor' | 'led' | 'capacitor' | 'multimetro' | 'fonte' | 'protoboard' | 'arduino' | 'buzzer' | 'motor'
  *   { tipo: 'resistor', quem, texto, alvo: 4700 }     minijogo de montar o resistor pelas cores
+ *       medir: { quem, texto, pontas, polaridade, trocou, sucesso }
+ *                                                    depois das cores, mede o resistor com o multímetro
+ *                                                    (veja medida.js): texto = girar o seletor até o Ω,
+ *                                                    pontas = encostar as pontas, polaridade = depois da medida;
+ *                                                    medir: true usa as falas padrão; {medida} = valor no visor
  *   { tipo: 'pwm', quem, texto, faixa: [40, 60], segundos: 4, sucesso }
  *                                                    minijogo do PWM: segurar = motor ligado; {cicloPWM} = % ligado
  *   { tipo: 'osciloscopio', quem, texto, sinal, inicio, meta, controles, zero, sucesso }
@@ -32,18 +37,22 @@
 // A equipe do LABe no jogo.
 // folha 'personagens' = img/personagens.png (desenhos de fotos/personagens/*.piskel);
 // folha 'monitoras' = img/monitoras.png (fotos/personagens/monitoras.piskel).
+// folha 'laura' = img/laura.png (fotos/personagens/laura-oculos.png), com o dobro de detalhe (64x64).
 // sprite = número do quadro contando do 0 (o quadro 6 do Piskel é o sprite 5).
 // Os quadros usados aqui não aparecem na escolha de personagem da jogadora.
+// reserva = quadro antigo de img/personagens.png que também fica fora da escolha (o desenho velho da pessoa).
+// folha 'aline' = img/aline.png (fotos/personagens/aline-editada (1).png), com 4x o detalhe (128x128).
 const PERSONAGENS = {
   alejandra: { nome: 'Profª Alejandra', cor: '#3d1f5f', folha: 'personagens', sprite: 5 },
   suzanne: { nome: 'Suzanne', cor: '#7b3fb0', folha: 'monitoras', sprite: 1 },
-  aline: { nome: 'Aline', cor: '#b0458a', folha: 'personagens', sprite: 8 },
+  aline: { nome: 'Aline', cor: '#b0458a', folha: 'aline', sprite: 0, reserva: 8 },
   julia: { nome: 'Julia', cor: '#a8326e', folha: 'personagens', sprite: 11 },
   leticia: { nome: 'Letícia', cor: '#c2417f', folha: 'personagens', sprite: 7 },
   marta: { nome: 'Técnica Marta', cor: '#2f6f62', folha: 'personagens', sprite: 10 },
+  laura: { nome: 'Laura', cor: '#2a5d9f', folha: 'laura', sprite: 0 },
   livia: { nome: 'Técnica Lívia', cor: '#8a4b16', folha: 'personagens', sprite: 2 },
   // com o uniforme da equipe de robótica (oficina de Arduino)
-  'aline-robotica': { nome: 'Aline', cor: '#1f7a3a', folha: 'personagens', sprite: 12 },
+  'aline-robotica': { nome: 'Aline', cor: '#1f7a3a', folha: 'aline', sprite: 1, reserva: 12 },
   'leticia-robotica': { nome: 'Letícia', cor: '#1f7a3a', folha: 'personagens', sprite: 13 },
   'julia-robotica': { nome: 'Julia', cor: '#1f7a3a', folha: 'personagens', sprite: 14 },
 };
@@ -138,8 +147,12 @@ const OFICINAS = [
           { texto: '100 kΩ', resposta: 'Conta de novo: 10 seguido de três zeros.' },
         ],
       },
-      { tipo: 'resistor', quem: 'suzanne', ilustracao: null, alvo: 4700, texto: 'Agora o contrário: monte um resistor de **4,7 kΩ** (4700 Ω) escolhendo as cores das faixas.', dica: 'Pensa: 47 seguido de quantos zeros?' },
-      { ilustracao: null, quem: 'livia', texto: 'Na oficina de verdade a gente também confere com o multímetro. Teve gente que saiu dizendo: “descobri minha resistência!”' },
+      {
+        tipo: 'resistor', quem: 'suzanne', ilustracao: null, alvo: 4700, dica: 'Pensa: 47 seguido de quantos zeros?',
+        medir: { quem: 'suzanne', texto: 'Montou! Agora vamos conferir com o **multímetro**. Para medir resistência, o seletor tem que ficar no **Ω** (ohm). Gira o seletor até onde a seta aponta.', pontas: 'Isso, no Ω! Agora encoste as pontas de prova: a **vermelha** numa perna do resistor e a **preta** na outra.', polaridade: 'O visor marcou **{medida}**! E repara: o resistor **não tem polaridade**, não tem lado certo. Tanto faz qual ponta vai em qual perna. Se quiser, troque as pontas e veja.', trocou: 'Trocou as pontas e o visor continua em {medida}: resistor não tem lado certo!', sucesso: '{medida}: pertinho dos 4,7 kΩ das cores. A faixa dourada diz que ele pode variar até 5%.' },
+        texto: 'Agora o contrário: monte um resistor de **4,7 kΩ** (4700 Ω) escolhendo as cores das faixas.',
+      },
+      { ilustracao: null, quem: 'livia', texto: 'Na oficina de verdade a gente confere assim mesmo, resistor por resistor. Teve gente que saiu dizendo: “descobri minha resistência!”' },
       { quem: 'alejandra', ilustracao: 'vri', texto: 'Agora, a lei mais famosa da eletrônica: a **Lei de Ohm**. Ela diz que **V = R × I**.' },
       { quem: 'alejandra', texto: 'Ou seja: a tensão sobre um resistor é a resistência multiplicada pela corrente. Sabendo duas, você descobre a terceira: I = V ÷ R e R = V ÷ I.' },
       { quem: 'alejandra', texto: 'Um truque: cubra com o dedo a letra que você quer descobrir no triângulo. O que sobra é a conta!' },

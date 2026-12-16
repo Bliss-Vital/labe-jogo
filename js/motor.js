@@ -1,6 +1,6 @@
 /*
  * motor.js — faz o jogo andar: apresentação, escolha da personagem, diálogos com efeito
- * de digitação, quizzes, minijogo do resistor, desafios na bancada, progresso e certificado.
+ * de digitação, quizzes, minijogo do resistor (e a medida dele com o multímetro), desafios na bancada, progresso e certificado.
  */
 
 // ------------------------------------------------------------------ sons (Web Audio, sem arquivos)
@@ -71,7 +71,7 @@ const Som = (() => {
   const estrelasHTML = n => `<span class="estrelas" aria-label="${n} de 3 estrelas">${'★'.repeat(n)}<span class="apagada">${'★'.repeat(3 - n)}</span></span>`;
   const reduzirMovimento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // quadros de img/personagens.png que são da equipe (professora, monitoras, técnicas) não podem ser escolhidos
-  const daEquipe = new Set(Object.values(PERSONAGENS).filter(p => p.folha === 'personagens').map(p => p.sprite));
+  const daEquipe = new Set(Object.values(PERSONAGENS).flatMap(p => [p.folha === 'personagens' ? p.sprite : null, p.reserva]).filter(n => n != null));
   const escolhiveis = () => {
     const n = Pixel.folhas.personagens ? Pixel.folhas.personagens.quadros : 0;
     return Array.from({ length: n }, (_, i) => i).filter(i => !daEquipe.has(i));
@@ -259,6 +259,7 @@ const Som = (() => {
 
   function definirIlustracao(id) {
     Osciloscopio.parar();
+    MedidaResistor.parar();
     const painel = $('#cena-ilustracao');
     cena.ilustracao = id || null;
     if (!id) { painel.hidden = true; painel.innerHTML = ''; }
@@ -333,7 +334,7 @@ const Som = (() => {
   function iniciarOficina(indice, passoInicial = 0) {
     fecharModal();
     const o = OFICINAS[indice];
-    Object.assign(cena, { indice, oficina: o, i: passoInicial, erros: 0, monitora: null, grupo: null, ilustracao: null, cenario: null, esperando: null, aoAvancar: null });
+    Object.assign(cena, { indice, oficina: o, i: passoInicial, erros: 0, monitora: null, grupo: null, ilustracao: null, cenario: null, esperando: null, aoAvancar: null, continuar: null });
     cena.vida = o.passos.slice(passoInicial).filter(golpeia).length;
     atualizarChefao();
     $('#cena-titulo').textContent = `Oficina ${indice + 1} · ${o.titulo}`;
@@ -369,6 +370,8 @@ const Som = (() => {
   }
 
   function avancar() {
+    // uma etapa dentro do mesmo passo (ex.: depois de montar o resistor, medir ele)
+    if (cena.continuar) { const f = cena.continuar; cena.continuar = null; cena.esperando = null; f(); return; }
     if (cena.aoAvancar) { cena.aoAvancar(); cena.aoAvancar = null; }
     cena.esperando = null;
     cena.i++;
@@ -474,6 +477,7 @@ const Som = (() => {
         $('#dialogo-seta').hidden = false;
         cena.esperando = 'clique';
         cena.aoAvancar = () => { painel.onclick = null; definirIlustracao(null); };
+        if (p.medir) cena.continuar = () => mostrarMedida(p, v);
         desenhar();
       } else {
         Som.tocar('erro');
@@ -485,6 +489,50 @@ const Som = (() => {
     cena.ilustracao = 'resistor';
     desenhar();
     falar(p.quem, formatar(p.texto), () => {});
+  }
+
+  // ---------------------------------------------------------------- etapa: medir o resistor com o multímetro
+  // vem depois de acertar as cores, quando o passo do resistor tem medir (veja historia.js)
+  function mostrarMedida(p, valor) {
+    const m = Object.assign({
+      quem: p.quem,
+      texto: 'Agora vamos medir com o **multímetro**! Para medir resistência, o seletor vai no **Ω** (ohm). Gira o seletor até onde a seta aponta.',
+      pontas: 'Isso, no Ω! Agora encoste as pontas de prova: a **vermelha** numa perna do resistor e a **preta** na outra.',
+      polaridade: 'O visor marcou **{medida}**! E olha só: o resistor **não tem polaridade**, não tem lado certo. Tanto faz qual ponta vai em qual perna.',
+      trocou: 'Trocou as pontas e o visor continua em {medida}: resistor não tem lado certo!',
+      sucesso: `{medida}: pertinho dos ${Arte.ohms(valor)} das cores. A faixa dourada diz que ele pode variar até 5%.`,
+    }, p.medir === true ? {} : p.medir);
+    const painel = $('#cena-ilustracao');
+    const fb = $('#dialogo-feedback');
+    cena.esperando = 'medir';
+    cena.ilustracao = 'medida';
+    painel.hidden = false;
+    painel.classList.add('alta');
+    // tocar no multímetro e nas pontas não passa a fala
+    painel.onclick = ev => { if (ev.target.closest('svg, button')) ev.stopPropagation(); };
+    cena.aoAvancar = () => { MedidaResistor.parar(); painel.onclick = null; definirIlustracao(null); };
+    MedidaResistor.iniciar(painel, {
+      valor,
+      aoSeletor: () => falar(m.quem, formatar(m.pontas), () => {}),
+      aoMedir: ({ leitura }) => {
+        estado.vars.medida = Arte.ohms(leitura);
+        salvar();
+        falar(m.quem, formatar(m.polaridade), () => {
+          fb.hidden = false;
+          fb.className = 'dialogo-feedback certo';
+          fb.innerHTML = '✔ ' + formatar(m.sucesso);
+          $('#dialogo-seta').hidden = false;
+          cena.esperando = 'clique';
+        });
+      },
+      aoTrocar: () => {
+        if (cena.esperando !== 'clique') return;
+        fb.hidden = false;
+        fb.className = 'dialogo-feedback certo';
+        fb.innerHTML = '✔ ' + formatar(m.trocou);
+      },
+    });
+    falar(m.quem, formatar(m.texto), () => {});
   }
 
   // ---------------------------------------------------------------- minijogo: você é o PWM
@@ -576,34 +624,49 @@ const Som = (() => {
     const d = DESAFIOS[p.id];
     if (!d) { avancar(); return; }
     cena.esperando = null;
-    Object.assign(bancada, { desafio: d, concluido: false, dica: 0, autoAtiva: false });
+    Object.assign(bancada, { desafio: d, concluido: false, dica: 0, autoAtiva: false, contexto: null });
+    $('#btn-conferir').disabled = false;
     $('#bancada-objetivo').innerHTML = `<span class="rotulo">${escapar(d.titulo)}:</span>${formatar(d.objetivo)}`;
     const m = PERSONAGENS[d.monitora];
     $('#dica-avatar').innerHTML = rostoMonitora(d.monitora, 3);
     $('#dica-nome').textContent = m.nome;
-    mostrarDica(formatar(d.intro || 'Bora montar! Se precisar, peça uma dica.'));
+    mostrarDica(formatar(d.intro || 'Bora montar! Quando terminar, aperte **Conferir**. Se precisar, peça uma dica.'));
     $('#btn-dica').disabled = !(d.dicas && d.dicas.length);
     mostrarTela('tela-bancada');
     Bancada.iniciar({ gaveta: d.gaveta, manterMontagem: !!d.manterMontagem, aoMudar: verificarDesafio });
   }
 
+  // a cada mudança na bancada: só os avisos ao vivo (segurança e montagem). O veredito de
+  // "funcionou" fica para o botão Conferir, quando a participante decide que terminou.
   function verificarDesafio(c) {
     const d = bancada.desafio;
+    bancada.contexto = c;
     if (!d || bancada.concluido) return;
-    if (d.verificar(c)) {
+    const auto = dicaAutomatica(c, d);
+    if (auto) { mostrarDica(formatar(auto.texto), auto.tipo); bancada.autoAtiva = true; }
+    else if (bancada.autoAtiva && c.motivo !== 'pinos') {
+      mostrarDica(c.ligada ? 'Nada de errado por aqui. Quando terminar, aperte **Conferir**!' : formatar(d.intro || 'Continue montando!'));
+      bancada.autoAtiva = false;
+    }
+  }
+
+  function conferirDesafio() {
+    const d = bancada.desafio, c = bancada.contexto;
+    if (!d || !c || bancada.concluido) return;
+    const r = conferirMontagem(c, d);
+    if (r.certo) {
       bancada.concluido = true;
+      $('#btn-conferir').disabled = true;
       if (d.aoConcluir) Object.assign(estado.vars, d.aoConcluir(c) || {});
       salvar();
       mostrarDica('Funcionou!', 'ok');
       setTimeout(() => mostrarSucessoDesafio(d), 900);
       return;
     }
-    const auto = dicaAutomatica(c, d);
-    if (auto) { mostrarDica(formatar(auto.texto), auto.tipo); bancada.autoAtiva = true; }
-    else if (bancada.autoAtiva && c.motivo !== 'pinos') {
-      mostrarDica(c.ligada ? 'Isso, nada de errado por aqui. Continue montando!' : formatar(d.intro || 'Continue montando!'));
-      bancada.autoAtiva = false;
-    }
+    mostrarDica(formatar(r.texto), r.tipo === 'info' ? 'aviso' : r.tipo);
+    bancada.autoAtiva = true;
+    Som.tocar('erro');
+    tremer($('#dica-monitora'));
   }
 
   function mostrarSucessoDesafio(d) {
@@ -628,6 +691,7 @@ const Som = (() => {
     bancada.dica++;
     Som.tocar('clique');
   });
+  $('#btn-conferir').addEventListener('click', conferirDesafio);
   $('#btn-sair-bancada').addEventListener('click', () => {
     confirmar('Se sair agora, você volta para a lista de oficinas e recomeça esta oficina depois.', 'Sair', abrirMapa);
   });
@@ -665,7 +729,7 @@ const Som = (() => {
   // ---------------------------------------------------------------- eventos gerais
   $('#tela-cena').addEventListener('click', ev => {
     if (ev.target.closest('button, input, .barra')) return;
-    if (ev.target.closest('#cena-ilustracao') && ['resistor', 'pwm', 'osciloscopio'].includes(cena.esperando)) return;
+    if (ev.target.closest('#cena-ilustracao') && ['resistor', 'medir', 'pwm', 'osciloscopio'].includes(cena.esperando)) return;
     tocarAvanco();
   });
   // espaço, Enter e as setas → e ↓ passam as falas (a seta ↑ é do minijogo do PWM)

@@ -3,6 +3,10 @@
  *
  * img/personagens.png: uma personagem por quadro (as da equipe estão em PERSONAGENS; as outras a jogadora escolhe)
  * img/monitoras.png:   desenhos extras (o 2º quadro é a Suzanne)
+ * img/laura.png:       a Laura, desenhada com o dobro de detalhe (64x64): o óculos tem traço de meio pixel
+ * img/aline.png:       a Aline e a Aline da robótica, com 4x o detalhe (128x128), olhos com traço fino
+ * Cada folha pode ter quadros de 32x32, 64x64 ou 128x128 (o tamanho do quadro é a altura da imagem); na tela,
+ * todas aparecem do mesmo tamanho, e as de 64x64 mostram detalhes mais finos.
  * O número de personagens é descoberto pelo tamanho da imagem: largura ÷ altura.
  */
 const Pixel = (() => {
@@ -13,12 +17,12 @@ const Pixel = (() => {
   function carregarFolha(nome, src) {
     return new Promise(ok => {
       const img = new Image();
-      img.onload = () => { folhas[nome] = { img, src, quadros: Math.max(1, Math.round(img.naturalWidth / img.naturalHeight)) }; ok(); };
-      img.onerror = () => { folhas[nome] = { img: null, src, quadros: 0 }; ok(); };
+      img.onload = () => { folhas[nome] = { img, src, tam: img.naturalHeight, quadros: Math.max(1, Math.round(img.naturalWidth / img.naturalHeight)) }; ok(); };
+      img.onerror = () => { folhas[nome] = { img: null, src, tam: TAM, quadros: 0 }; ok(); };
       img.src = src;
     });
   }
-  const pronto = Promise.all([carregarFolha('personagens', 'img/personagens.png'), carregarFolha('monitoras', 'img/monitoras.png')]);
+  const pronto = Promise.all(['personagens', 'monitoras', 'laura', 'aline'].map(nome => carregarFolha(nome, `img/${nome}.png`)));
 
   // Um quadro da folha como <span>, ampliado por uma escala inteira. recorte = [x, y, largura, altura].
   function sprite(folha, quadro, { escala = 4, espelhar = false, recorte = null, classe = '' } = {}) {
@@ -88,8 +92,9 @@ const Palco = (() => {
     ctx.fillStyle = 'rgba(30,10,40,.28)';
     ctx.fillRect(x + (espelhar ? 10 : 20), CHAO + 1, 34, 3);
     ctx.save();
-    if (espelhar) { ctx.translate(x + t, y); ctx.scale(-1, 1); ctx.drawImage(f.img, quadro * Pixel.TAM, 0, Pixel.TAM, Pixel.TAM, 0, 0, t, t); }
-    else ctx.drawImage(f.img, quadro * Pixel.TAM, 0, Pixel.TAM, Pixel.TAM, x, y, t, t);
+    const q = f.tam || Pixel.TAM; // 32 ou 64 pixels por quadro na imagem
+    if (espelhar) { ctx.translate(x + t, y); ctx.scale(-1, 1); ctx.drawImage(f.img, quadro * q, 0, q, q, 0, 0, t, t); }
+    else ctx.drawImage(f.img, quadro * q, 0, q, q, x, y, t, t);
     ctx.restore();
   }
 

@@ -4,6 +4,22 @@ O que mudou no jogo, da mudança mais recente para a mais antiga. Serve para a e
 que conferir no site: <https://bliss-vital.github.io/labe-jogo/>. O conteúdo de cada oficina está em
 [`CONTEUDO.md`](CONTEUDO.md).
 
+## 16/12/2026
+
+- **Botão Conferir na bancada:** a jogadora decide quando a montagem está pronta. Se estiver errada, a
+  monitora diz o que está errado ou faltando (LED ao contrário, falta o resistor, fonte desligada...).
+  Os avisos de segurança (LED queimado, curto) continuam aparecendo sozinhos.
+- **Medir o resistor (oficina 2):** depois de montar as cores do resistor de 4,7 kΩ, a jogadora gira o
+  seletor do multímetro até o Ω e encosta as pontas nas pernas. O resistor não tem polaridade: trocar as
+  pontas mostra o mesmo valor.
+- **Oficina 1:** os textos da ilustração do cano de água não se encostam mais.
+- **Oficina 3:** seta apontando o canal da protoboard, e a ilustração do LED virou foto, com o lado
+  chanfrado bem visível.
+- **Personagens:** a Laura entrou na equipe (de óculos), e a Aline ganhou olhos novos. O jogo agora aceita
+  desenhos com mais detalhe (64x64 ou 128x128), que aparecem do mesmo tamanho dos outros.
+- **Editor das oficinas** (`ferramentas/editor.html`): muda falas, perguntas, quem aparece em cada
+  oficina e a equipe, sem mexer no código.
+
 ## 24/10/2026
 
 - **Nova oficina: Circuitos equivalentes** (oficina 6): o ohmímetro (seletor em Ω), resistência

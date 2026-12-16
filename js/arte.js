@@ -14,6 +14,11 @@ const Arte = (() => {
   const COR_LED = { vermelho: '#ff3b3b', verde: '#2ee66b', amarelo: '#ffd23f', azul: '#3d8bff', branco: '#f4f8ff' };
   const TINTA = '#3b1f5c';
   const FONTE = "'Silkscreen','Pixelify Sans',system-ui,sans-serif"; // Silkscreen só fornece os números
+  // pasta raiz do jogo, para achar img/: vem de window.LABE_BASE ou do próprio <script src=".../js/arte.js">,
+  // assim funciona tanto no index.html (raiz) quanto no editor (ferramentas/) e nos testes (testes/)
+  const BASE = (typeof window !== 'undefined' && window.LABE_BASE) ||
+    (typeof document !== 'undefined' && document.currentScript && document.currentScript.src
+      ? new URL('../', document.currentScript.src).href : '');
 
   const num = n => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
   function ohms(v) {
@@ -211,9 +216,9 @@ const Arte = (() => {
       s += texto(90, 28, 'Tensão (V)', { tam: 18, peso: 800, cor: '#d62828' });
       s += texto(90, 250, 'altura da água =', { tam: 14 }) + texto(90, 268, '“pressão” que empurra', { tam: 14 });
       s += texto(360, 150, 'Resistência (Ω)', { tam: 18, peso: 800, cor: '#8e44ad' });
-      s += texto(360, 248, 'cano fino = dificulta', { tam: 14 }) + texto(360, 266, 'a passagem', { tam: 14 });
+      s += texto(325, 248, 'cano fino = dificulta', { tam: 14 }) + texto(325, 266, 'a passagem', { tam: 14 });
       s += texto(500, 150, 'Corrente (A)', { tam: 18, peso: 800, cor: '#2364d2' });
-      s += texto(500, 248, 'vazão = quanta água', { tam: 14 }) + texto(500, 266, 'passa por segundo', { tam: 14 });
+      s += texto(518, 248, 'vazão = quanta água', { tam: 14 }) + texto(518, 266, 'passa por segundo', { tam: 14 });
       s += seta(548, 196, 0, '#2364d2');
       return [600, 285, s];
     },
@@ -284,6 +289,9 @@ const Arte = (() => {
       s += texto(510, yA + 2 * py, 'coluna', { tam: 15, peso: 800, cor: '#1f8f52', ancora: 'start' });
       s += texto(510, yA + 2 * py + 18, 'de 5 furos', { tam: 13, ancora: 'start' });
       s += texto(510, yA + 2 * py + 34, '(ligada ↕)', { tam: 12, ancora: 'start' });
+      // seta do rótulo "canal:" até a faixa cinza, entre a última coluna de furos e a borda da placa
+      const yCanal = (yA + 4 * py + yF) / 2;
+      s += `<path d="M504 ${yCanal + 8} L474 ${yCanal}" stroke="${TINTA}" stroke-width="1.5"/>` + seta(472, yCanal, 195, TINTA);
       s += texto(510, yA + 4 * py + 32, 'canal:', { tam: 14, peso: 800, ancora: 'start' });
       s += texto(510, yA + 4 * py + 48, 'separa', { tam: 12, ancora: 'start' });
       s += texto(510, yA + 4 * py + 62, 'cima e baixo', { tam: 12, ancora: 'start' });
@@ -291,10 +299,11 @@ const Arte = (() => {
     },
 
     led() {
-      let s = `<g transform="translate(150 120) scale(2.1)">${ledLateral('vermelho', { aceso: true })}</g>`;
-      s += `<path d="M118 230 L60 262" stroke="${TINTA}" stroke-width="1.5"/>` + texto(60, 280, 'cátodo (−)', { tam: 15, peso: 800, cor: '#2364d2' }) + texto(60, 297, 'perna curta', { tam: 13 });
-      s += `<path d="M171 245 L235 262" stroke="${TINTA}" stroke-width="1.5"/>` + texto(245, 280, 'ânodo (+)', { tam: 15, peso: 800, cor: '#d62828' }) + texto(245, 297, 'perna longa', { tam: 13 });
-      s += `<path d="M118 118 L58 92" stroke="${TINTA}" stroke-width="1.5"/>` + texto(52, 70, 'lado', { tam: 13 }) + texto(52, 86, 'chanfrado', { tam: 13 });
+      // foto img/led.png (recorte de fotos/led.png): perna longa (ânodo) à esquerda, curta (cátodo) à direita
+      let s = `<image href="${BASE}img/led.png" x="140" y="30" width="69" height="250"/>`;
+      s += `<path d="M153 252 L104 264" stroke="${TINTA}" stroke-width="1.5"/>` + texto(70, 280, 'ânodo (+)', { tam: 15, peso: 800, cor: '#d62828' }) + texto(70, 297, 'perna longa', { tam: 13 });
+      s += `<path d="M196 225 L246 262" stroke="${TINTA}" stroke-width="1.5"/>` + texto(260, 280, 'cátodo (−)', { tam: 15, peso: 800, cor: '#2364d2' }) + texto(260, 297, 'perna curta', { tam: 13 });
+      s += `<path d="M210 111 L258 92" stroke="${TINTA}" stroke-width="1.5"/>` + texto(272, 70, 'lado', { tam: 13 }) + texto(272, 86, 'chanfrado', { tam: 13 });
       s += `<rect x="330" y="40" width="250" height="230" rx="14" fill="#f3e6fb"/>`;
       s += texto(455, 72, 'No esquema:', { tam: 16, peso: 800 });
       s += `<g transform="translate(455 140) scale(1.6)">${ledSimb(0, 0, 0, 'vermelho', true)}</g>`;
