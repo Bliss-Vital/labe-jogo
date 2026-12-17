@@ -68,12 +68,17 @@ const Som = (() => {
   // ---------------------------------------------------------------- texto
   const escapar = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function formatar(t) {
-    return escapar(t)
+    return paraToque(escapar(t))
       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
       .replace(/\{(\w+)\}/g, (m, k) => (k === 'nome' ? escapar(estado.nome) : k in estado.vars ? escapar(estado.vars[k]) : '…'));
   }
   const estrelasHTML = n => `<span class="estrelas" aria-label="${n} de 3 estrelas">${'★'.repeat(n)}<span class="apagada">${'★'.repeat(3 - n)}</span></span>`;
   const reduzirMovimento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // celular/tablet (dedo em vez de mouse): os textos falam em tocar, não em clicar
+  const TOQUE = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  const paraToque = t => (!TOQUE ? t : t
+    .replace(/Passe o mouse nos furos/g, 'Toque nos furos').replace(/passar o mouse \(ou tocar\)/g, 'tocar')
+    .replace(/\bclique\b/g, 'toque').replace(/\bClique\b/g, 'Toque'));
   // quadros de img/personagens.png que são da equipe (professora, monitoras, técnicas) não podem ser escolhidos
   const daEquipe = new Set(Object.values(PERSONAGENS).flatMap(p => [p.folha === 'personagens' ? p.sprite : null, p.reserva]).filter(n => n != null));
   const escolhiveis = () => {
@@ -623,7 +628,7 @@ const Som = (() => {
 
   function mostrarDica(texto, tipo = 'info') {
     $('#dica-monitora').className = 'dica-monitora' + (tipo === 'info' ? '' : ' ' + tipo);
-    $('#dica-texto').innerHTML = texto;
+    $('#dica-texto').innerHTML = paraToque(texto);
   }
 
   function abrirDesafio(p) {
@@ -763,6 +768,19 @@ const Som = (() => {
   });
   $('#btn-certificado').addEventListener('click', abrirCertificado);
   $('#btn-cert-voltar').addEventListener('click', abrirMapa);
+
+  // ---------------------------------------------------------------- celular
+  // no celular não tem mouse nem seta do teclado: as falas passam com um toque
+  if (TOQUE) {
+    $('#dialogo-seta').textContent = 'toque para continuar ▼';
+    $('#painel-codigo .painel-ajuda').textContent = paraToque($('#painel-codigo .painel-ajuda').textContent);
+  }
+  // bancada em pé: o aviso pede para virar o celular; quem não puder virar continua assim mesmo
+  $('#btn-ficar-em-pe').addEventListener('click', () => { $('#tela-bancada').classList.add('em-pe'); Som.tocar('clique'); });
+  // quando o teclado virtual abre, o campo do nome continua à vista
+  $('#nome').addEventListener('focus', () => {
+    if (TOQUE) setTimeout(() => $('#nome').scrollIntoView({ block: 'center', behavior: reduzirMovimento ? 'auto' : 'smooth' }), 350);
+  });
 
   // ---------------------------------------------------------------- início
   document.querySelectorAll('.passo-icone').forEach(el => Pixel.icone(el, el.dataset.icone, 52, 44));

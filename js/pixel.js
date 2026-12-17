@@ -5,6 +5,7 @@
  * img/monitoras.png:   desenhos extras (o 2º quadro é a Suzanne)
  * img/laura.png:       a Laura, desenhada com o dobro de detalhe (64x64): o óculos tem traço de meio pixel
  * img/aline.png:       a Aline e a Aline da robótica, com 4x o detalhe (128x128), olhos com traço fino
+ * img/jogadoras.png:   versões novas de personagens da escolha (128x128); TROCAS diz qual quadro de personagens.png cada uma substitui
  * Cada folha pode ter quadros de 32x32, 64x64 ou 128x128 (o tamanho do quadro é a altura da imagem); na tela,
  * todas aparecem do mesmo tamanho, e as de 64x64 mostram detalhes mais finos.
  * O número de personagens é descoberto pelo tamanho da imagem: largura ÷ altura.
@@ -22,10 +23,19 @@ const Pixel = (() => {
       img.src = src;
     });
   }
-  const pronto = Promise.all(['personagens', 'monitoras', 'laura', 'aline'].map(nome => carregarFolha(nome, `img/${nome}.png`)));
+  const pronto = Promise.all(['personagens', 'monitoras', 'laura', 'aline', 'julia', 'leticia', 'jogadoras'].map(nome => carregarFolha(nome, `img/${nome}.png`)));
+
+  // Personagens da escolha que ganharam desenho novo: 'folha:quadro' antigo → [folha nova, quadro novo].
+  // O número salvo da personagem não muda; só o desenho. Se a folha nova não carregar, fica o desenho antigo.
+  const TROCAS = { 'personagens:1': ['jogadoras', 0] }; // cabelo azul curto, com o olho da Aline
+  function qual(folha, quadro) {
+    const t = TROCAS[folha + ':' + quadro];
+    return t && folhas[t[0]] && folhas[t[0]].img ? t : [folha, quadro];
+  }
 
   // Um quadro da folha como <span>, ampliado por uma escala inteira. recorte = [x, y, largura, altura].
   function sprite(folha, quadro, { escala = 4, espelhar = false, recorte = null, classe = '' } = {}) {
+    [folha, quadro] = qual(folha, quadro);
     const f = folhas[folha];
     const [x, y, w, h] = recorte || [0, 0, TAM, TAM];
     const n = f && f.quadros ? f.quadros : 1;
@@ -63,7 +73,7 @@ const Pixel = (() => {
       .catch(() => { alvo.innerHTML = Arte.icone(nome); });
   }
 
-  return { TAM, folhas, pronto, sprite, rosto, rasterizar, icone };
+  return { TAM, folhas, pronto, qual, sprite, rosto, rasterizar, icone };
 })();
 
 /*
@@ -85,6 +95,7 @@ const Palco = (() => {
   }
 
   function ator(quadro, folha, x, espelhar, ativo) {
+    if (quadro != null) [folha, quadro] = Pixel.qual(folha, quadro);
     const f = Pixel.folhas[folha];
     if (quadro == null || !f || !f.img) return;
     const t = Pixel.TAM * ESCALA;

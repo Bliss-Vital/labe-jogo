@@ -2,7 +2,9 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- interactive-widget: no Android, o teclado virtual encolhe a página (o campo do nome não fica escondido) -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#3d1f5f">
 <title>Jogo LABe</title>
 <meta name="description" content="Jogo das oficinas LABe — Mulheres no Laboratório de Eletrônica: aprenda eletrônica básica e monte circuitos na bancada.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap">
 <!-- só os números 0–9 vêm da Silkscreen: na Pixelify o 2 e o 5 se confundem com 8 e S -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&text=0123456789&display=swap">
-<link rel="stylesheet" href="css/estilo.css?v=3">
+<link rel="stylesheet" href="css/estilo.css?v=4">
 </head>
 <body>
 <div id="app">
@@ -45,7 +47,7 @@
       <div class="lista-personagens" id="lista-personagens" role="radiogroup" aria-label="Personagens"></div>
       <div class="campo-nome">
         <label for="nome">Como você quer ser chamada?</label>
-        <input id="nome" name="nome" maxlength="20" placeholder="Seu nome" required>
+        <input id="nome" name="nome" maxlength="20" placeholder="Seu nome" required autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go">
       </div>
       <div class="acoes-abertura">
         <button type="submit" class="btn btn-grande btn-rosa">Entrar no laboratório</button>
@@ -103,6 +105,17 @@
       <div class="bancada-objetivo" id="bancada-objetivo"></div>
       <button type="button" class="btn-icone btn-som"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="1" y="5" width="3" height="6"/><rect x="4" y="4" width="2" height="8"/><rect x="6" y="2" width="2" height="12"/><g class="ondas"><rect x="10" y="5" width="2" height="6"/><rect x="13" y="3" width="2" height="10"/></g><g class="xis"><rect x="10" y="5" width="2" height="2"/><rect x="12" y="7" width="2" height="2"/><rect x="14" y="9" width="2" height="2"/><rect x="14" y="5" width="2" height="2"/><rect x="10" y="9" width="2" height="2"/></g></svg></button>
     </header>
+    <div class="aviso-girar" id="aviso-girar" role="dialog" aria-modal="true" aria-labelledby="aviso-girar-titulo">
+      <div class="janela">
+        <svg viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor">
+          <g class="celular-em-pe"><rect x="8" y="3" width="8" height="2"/><rect x="8" y="19" width="8" height="2"/><rect x="6" y="5" width="2" height="14"/><rect x="16" y="5" width="2" height="14"/><rect x="11" y="16" width="2" height="2"/></g>
+          <g class="celular-deitado"><rect x="5" y="6" width="14" height="2"/><rect x="5" y="16" width="14" height="2"/><rect x="3" y="8" width="2" height="8"/><rect x="19" y="8" width="2" height="8"/><rect x="15" y="11" width="2" height="2"/></g>
+        </svg>
+        <h2 id="aviso-girar-titulo">Vire o celular</h2>
+        <p>A bancada fica <strong>bem maior deitada</strong>: os furos da protoboard ficam mais fáceis de tocar.</p>
+        <button type="button" class="btn-link" id="btn-ficar-em-pe">Continuar em pé</button>
+      </div>
+    </div>
     <div class="bancada-corpo">
       <div class="bancada-area">
         <div class="placa-rolagem"><svg id="placa" role="application" aria-label="Protoboard com fonte e multímetro"></svg></div>
@@ -155,16 +168,16 @@
   </section>
 
 </div>
-<script src="js/arte.js?v=3"></script>
-<script src="js/pixel.js?v=3"></script>
-<script src="js/simulador.js?v=3"></script>
-<script src="js/historia.js?v=3"></script>
-<script src="js/desafios.js?v=3"></script>
-<script src="js/arduino.js?v=3"></script>
-<script src="js/pwm.js?v=3"></script>
-<script src="js/osciloscopio.js?v=3"></script>
-<script src="js/medida.js?v=3"></script>
-<script src="js/bancada.js?v=3"></script>
-<script src="js/motor.js?v=3"></script>
+<script src="js/arte.js?v=4"></script>
+<script src="js/pixel.js?v=4"></script>
+<script src="js/simulador.js?v=4"></script>
+<script src="js/historia.js?v=4"></script>
+<script src="js/desafios.js?v=4"></script>
+<script src="js/arduino.js?v=4"></script>
+<script src="js/pwm.js?v=4"></script>
+<script src="js/osciloscopio.js?v=4"></script>
+<script src="js/medida.js?v=4"></script>
+<script src="js/bancada.js?v=4"></script>
+<script src="js/motor.js?v=4"></script>
 </body>
 </html>
