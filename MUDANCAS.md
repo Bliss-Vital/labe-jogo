@@ -4,6 +4,26 @@ O que mudou no jogo, da mudança mais recente para a mais antiga. Serve para a e
 que conferir no site: <https://bliss-vital.github.io/labe-jogo/>. O conteúdo de cada oficina está em
 [`CONTEUDO.md`](CONTEUDO.md).
 
+## 17/12/2026
+
+- **Jogar pelo celular:** o jogo ficou bom de jogar no navegador do celular, em pé e deitado. No
+  computador, nada muda.
+- **Celular deitado:** a fala vai para a direita e a cena fica à esquerda, então as ilustrações, o
+  multímetro, o PWM, o osciloscópio, o resistor e as opções do quiz cabem na tela.
+- **Bancada no celular:** deitado, a placa fica à esquerda, e a dica, os botões e a gaveta ficam numa
+  coluna à direita. Em pé, aparece o aviso “Vire o celular”, com a opção de continuar em pé.
+- **Lupa na protoboard:** com uma peça escolhida, o dedo na placa mostra uma lupa com o furo ampliado. Dá
+  para arrastar o dedo até o furo certo, e a peça encaixa ao soltar.
+- **Toque:** botões maiores para o dedo, sem zoom no toque duplo. As falas e as dicas dizem “toque” em vez
+  de “clique”, e o aviso da caixa de diálogo diz “toque para continuar”. O campo do nome não fica
+  escondido pelo teclado.
+- **Julia e Letícia novas:** os desenhos que a Julia editou (Julia de blusa rosa, Letícia de blusa roxa),
+  com 4x o detalhe; na oficina de Arduino elas continuam com a camisa verde da robótica.
+- **Cabelo azul com o olho da Aline:** a personagem de cabelo azul curto da escolha ganhou o olho de traço
+  fino da Aline. Quem já tinha escolhido essa personagem vê o desenho novo sem escolher de novo.
+- **Quiz em pé:** o retrato de quem fala fica pequeno ao lado do nome, e as opções com figura ficam lado a
+  lado.
+
 ## 16/12/2026
 
 - **Botão Conferir na bancada:** a jogadora decide quando a montagem está pronta. Se estiver errada, a

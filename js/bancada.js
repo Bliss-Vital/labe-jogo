@@ -82,6 +82,9 @@ const Bancada = (() => {
   const recemQueimados = new Set();
   const som = nome => { if (typeof Som !== 'undefined') Som.tocar(nome); };
   const reduzirMovimento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // celular/tablet: o dedo cobre o furo, então dá para arrastar até o furo certo e soltar
+  const TOQUE = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  let toque = null, ultimoToque = 0;
 
   // ---------------------------------------------------------------- utilidades
   function escurecer(hex, f = 0.65) {
@@ -407,7 +410,7 @@ const Bancada = (() => {
   }
 
   function desenharPrevia() {
-    if (!ferramenta || !primeiro) { camadas.previa.innerHTML = ''; return; }
+    if (!ferramenta || !primeiro) { camadas.previa.innerHTML = ferramenta ? lupa('') : ''; return; }
     const A = furos.get(primeiro);
     let s = `<circle cx="${A.x}" cy="${A.y}" r="8" fill="none" stroke="#ff6ec7" stroke-width="3"/>`;
     if (hover && hover.id !== primeiro) {
@@ -416,10 +419,38 @@ const Bancada = (() => {
       const comInfo = { buzzer: desenharBuzzer, motor: desenharMotor }[p.tipo] || desenharLed;
       s += `<g opacity=".55" style="pointer-events:none">${d ? d(p, A, hover) : comInfo(p, A, hover, null)}</g>`;
     }
-    camadas.previa.innerHTML = s;
+    camadas.previa.innerHTML = s + lupa(s);
+  }
+
+  // Lupa do toque: o dedo cobre o furo, então um círculo acima do dedo mostra a placa ampliada
+  // com o furo escolhido no meio (o tamanho é em pixels da tela, para ficar igual em qualquer celular).
+  function lupa(previa) {
+    if (toque === null || !hover) return '';
+    const vb = svg.viewBox.baseVal, larg = svg.getBoundingClientRect().width;
+    if (!larg || !vb.width) return '';
+    const esc = larg / vb.width;           // pixels da tela por unidade da placa
+    const R = 50 / esc;                     // raio da lupa: 50 px na tela
+    const Z = Math.max(1.6, 34 / (P * esc)); // furos a ~34 px um do outro dentro da lupa
+    // acima do dedo; se não couber (primeiras fileiras), ao lado, para o lado que tem mais espaço
+    const longe = R + 40 / esc;
+    const cabe = (x, y) => x - R > vb.x && x + R < vb.x + vb.width && y - R > vb.y && y + R < vb.y + vb.height;
+    let cx = hover.x, cy = hover.y - longe;
+    if (!cabe(cx, cy)) { cx = hover.x + (hover.x > vb.x + vb.width / 2 ? -longe : longe); cy = hover.y; }
+    cx = Math.min(Math.max(cx, vb.x + R + 4), vb.x + vb.width - R - 4);
+    cy = Math.min(Math.max(cy, vb.y + R + 4), vb.y + vb.height - R - 4);
+    return `<g class="lupa" pointer-events="none">
+      <clipPath id="lupa-corte"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath>
+      <circle cx="${cx}" cy="${cy}" r="${R + 3 / esc}" fill="#f4f1ea" stroke="#24123a" stroke-width="${4 / esc}"/>
+      <g clip-path="url(#lupa-corte)"><g transform="translate(${cx} ${cy}) scale(${Z}) translate(${-hover.x} ${-hover.y})">
+        <use href="#c-placa"/><use href="#c-destaque"/><use href="#c-fonte"/><use href="#c-pecas"/><use href="#c-sondas"/>${previa}
+      </g></g>
+      <circle cx="${cx}" cy="${cy}" r="${9 * Z}" fill="none" stroke="#ff6ec7" stroke-width="${3 / esc}"/>
+    </g>`;
   }
 
   function desenharTudo() {
+    // com uma peça na mão, arrastar o dedo na placa escolhe o furo (em vez de rolar a página)
+    svg.classList.toggle('com-ferramenta', !!ferramenta);
     desenharFonte();
     desenharPecas();
     desenharMultimetro();
@@ -494,6 +525,11 @@ const Bancada = (() => {
     } else {
       t = 'Escolha um componente na gaveta. Passe o mouse (ou toque) nos furos para ver quais estão conectados.';
       if (config && config.gaveta.multimetro === 'seletor') t += ' Clique no seletor do multímetro para trocar entre V⎓ e Ω.';
+    }
+    if (TOQUE) {
+      t = t.replace(/\bclique\b/g, 'toque').replace(/\bClique\b/g, 'Toque')
+        .replace(' (Esc cancela)', ' Dá para arrastar o dedo até o furo certo e soltar. (Toque de novo na peça da gaveta para cancelar.)')
+        .replace('Passe o mouse (ou toque) nos furos', 'Toque nos furos');
     }
     el.instrucao.textContent = t;
   }
@@ -655,6 +691,7 @@ const Bancada = (() => {
   }
 
   function aoClicar(ev) {
+    if (performance.now() - ultimoToque < 700) return; // o toque já foi tratado ao soltar o dedo
     if (ev.target.closest('#fonte-botao')) { alternarFonte(); return; }
     if (ev.target.closest('#mm-seletor') && config.gaveta.multimetro === 'seletor') { girarSeletor(); return; }
     const furo = furoMaisProximo(pontoSVG(ev));
@@ -695,7 +732,24 @@ const Bancada = (() => {
       desfazer: document.getElementById('btn-desfazer'), limpar: document.getElementById('btn-limpar'),
     };
     svg.addEventListener('pointermove', aoMover);
-    svg.addEventListener('pointerleave', () => { hover = null; el.conexao.textContent = ''; desenharDestaque(); desenharPrevia(); });
+    // toque com uma peça na mão: o furo mais perto do dedo fica marcado e a peça encaixa ao soltar
+    svg.addEventListener('pointerdown', ev => {
+      if (ev.pointerType === 'mouse' || !ev.isPrimary || !ferramenta || ev.target.closest('#fonte-botao, #mm-seletor')) return;
+      toque = ev.pointerId;
+      aoMover(ev);
+    });
+    svg.addEventListener('pointerup', ev => {
+      if (toque !== ev.pointerId) return;
+      toque = null;
+      desenharPrevia();
+      ultimoToque = performance.now();
+      const furo = furoMaisProximo(pontoSVG(ev));
+      if (furo && ferramenta) usarFerramenta(furo);
+    });
+    svg.addEventListener('pointercancel', () => { if (toque !== null) { toque = null; desenharPrevia(); } });
+    svg.addEventListener('pointerleave', ev => {
+      if (ev.pointerType !== 'mouse') return; // no toque, o furo marcado continua aparecendo
+      hover = null; el.conexao.textContent = ''; desenharDestaque(); desenharPrevia(); });
     svg.addEventListener('click', aoClicar);
     el.gaveta.addEventListener('click', ev => { const b = ev.target.closest('.item-gaveta'); if (b) escolherFerramenta(+b.dataset.i); });
     el.fonte.addEventListener('click', alternarFonte);

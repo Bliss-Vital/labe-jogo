@@ -42,19 +42,20 @@
 // Os quadros usados aqui não aparecem na escolha de personagem da jogadora.
 // reserva = quadro antigo de img/personagens.png que também fica fora da escolha (o desenho velho da pessoa).
 // folha 'aline' = img/aline.png (fotos/personagens/aline-editada (1).png), com 4x o detalhe (128x128).
+// folhas 'julia' e 'leticia' = img/julia.png e img/leticia.png (fotos/personagens/julia-editada.png e leticia-editada.png), também 128x128; o quadro 1 é o uniforme da robótica.
 const PERSONAGENS = {
   alejandra: { nome: 'Profª Alejandra', cor: '#3d1f5f', folha: 'personagens', sprite: 5 },
   suzanne: { nome: 'Suzanne', cor: '#7b3fb0', folha: 'monitoras', sprite: 1 },
   aline: { nome: 'Aline', cor: '#b0458a', folha: 'aline', sprite: 0, reserva: 8 },
-  julia: { nome: 'Julia', cor: '#a8326e', folha: 'personagens', sprite: 11 },
-  leticia: { nome: 'Letícia', cor: '#c2417f', folha: 'personagens', sprite: 7 },
+  julia: { nome: 'Julia', cor: '#a8326e', folha: 'julia', sprite: 0, reserva: 11 },
+  leticia: { nome: 'Letícia', cor: '#c2417f', folha: 'leticia', sprite: 0, reserva: 7 },
   marta: { nome: 'Técnica Marta', cor: '#2f6f62', folha: 'personagens', sprite: 10 },
   laura: { nome: 'Laura', cor: '#2a5d9f', folha: 'laura', sprite: 0 },
   livia: { nome: 'Técnica Lívia', cor: '#8a4b16', folha: 'personagens', sprite: 2 },
   // com o uniforme da equipe de robótica (oficina de Arduino)
   'aline-robotica': { nome: 'Aline', cor: '#1f7a3a', folha: 'aline', sprite: 1, reserva: 12 },
-  'leticia-robotica': { nome: 'Letícia', cor: '#1f7a3a', folha: 'personagens', sprite: 13 },
-  'julia-robotica': { nome: 'Julia', cor: '#1f7a3a', folha: 'personagens', sprite: 14 },
+  'leticia-robotica': { nome: 'Letícia', cor: '#1f7a3a', folha: 'leticia', sprite: 1, reserva: 13 },
+  'julia-robotica': { nome: 'Julia', cor: '#1f7a3a', folha: 'julia', sprite: 1, reserva: 14 },
 };
 
 const OFICINAS = [
