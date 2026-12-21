@@ -120,9 +120,9 @@ h1, h2, h3 { font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: .0
 .campo-nome input.tremer { border-color: var(--erro); }
 @keyframes tremer { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .janela-escolha .btn-link { color: var(--tinta); }
-.aviso-girar { display: none; }
+.aviso-girar, .abas-bancada, .seta-carrossel, .codigo-topo-celular, .btn-tabela-cores { display: none; }
+.carrossel { display: contents; }
 .aviso-girar h2 { font-size: 1.5rem; color: var(--roxo); }
-.aviso-girar .btn-link { color: var(--tinta); }
 .aviso-sem-imagem { color: var(--erro); font-weight: 600; }
 
 /* ------------------------------------------------------------ mapa das oficinas */
@@ -494,13 +494,14 @@ h1, h2, h3 { font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: .0
   .caixa-dialogo { margin-bottom: max(12px, env(safe-area-inset-bottom)); }
 }
 
-/* bancada no celular em pé: a placa não cabe, então pede para virar (dá para continuar assim mesmo) */
-@media (pointer: coarse) and (orientation: portrait) and (max-width: 600px) {
-  #tela-bancada:not(.em-pe) .aviso-girar {
-    display: grid; place-items: center; position: fixed; inset: 0; z-index: 40; padding: 16px; background: rgba(13, 5, 24, .86);
+/* celular em pé (dedo e altura maior que a largura): o jogo é jogado só deitado, então o aviso cobre tudo */
+@media (pointer: coarse) and (orientation: portrait) {
+  .aviso-girar {
+    display: grid; place-items: center; position: fixed; inset: 0; z-index: 100; padding: 16px;
+    background: var(--noite);
   }
-  .aviso-girar .janela { padding: 22px 18px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; width: min(340px, 100%); }
-  .aviso-girar svg { width: 96px; height: 96px; color: var(--roxo); }
+  .aviso-girar .janela { padding: 24px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; width: min(340px, 100%); }
+  .aviso-girar svg { width: 112px; height: 112px; color: var(--roxo); }
   .aviso-girar .celular-em-pe { animation: piscar-celular 2.4s steps(1) infinite; }
   .aviso-girar .celular-deitado { animation: piscar-celular 2.4s steps(1) infinite reverse; }
   .aviso-girar p { margin: 0; line-height: 1.5; }
@@ -538,25 +539,257 @@ h1, h2, h3 { font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: .0
   .pwm-pista { width: min(100%, 60cqh); }
   .pwm-grafico { width: min(100%, 70cqh); }
 
-  /* bancada: placa à esquerda; dica, botões e gaveta numa coluna à direita que acompanha a rolagem */
-  .bancada-objetivo { font-size: .85rem; }
-  .bancada-corpo, .bancada-corpo.com-codigo {
-    grid-template-columns: minmax(0, 1fr) 210px; grid-template-areas: "placa lateral" "codigo lateral"; gap: 8px;
-    padding: 8px max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left));
+  /* minijogo na cena: a fala fica mais estreita e o minijogo ganha a largura */
+  #tela-cena.ativa:has(.cena-ilustracao.alta:not([hidden])) { grid-template-columns: minmax(0, 1fr) minmax(230px, 31%); }
+  .cena-ilustracao.alta svg { min-width: 0; max-height: calc(100cqh - 44px); }
+  /* pergunta: a fala fica mais larga e as opções com desenho ficam lado a lado */
+  #tela-cena.ativa:has(.dialogo-opcoes:not(:empty)) { grid-template-columns: minmax(0, 1fr) minmax(300px, 62%); }
+  .opcao { line-height: 1.3; }
+  /* respondeu: a opção errada sai (a explicação fica no lugar); acertou: só a certa fica */
+  .dialogo-opcoes .opcao.errada, .dialogo-opcoes:has(.certa) .opcao:not(.certa) { display: none; }
+  #tela-cena .caixa-dialogo:has(.dialogo-opcoes:not(:empty)) { padding-bottom: 12px; }
+  .caixa-dialogo:has(.dialogo-opcoes:not(:empty)) .dialogo-texto { min-height: 0; }
+  .dialogo-opcoes { margin-top: 8px; }
+  .opcao { padding: 5px 10px; min-height: 44px; font-size: .95rem; }
+  #tela-cena .caixa-dialogo:has(.dialogo-opcoes:not(:empty)) { padding-top: 8px; }
+  .dialogo-feedback { line-height: 1.35; font-size: .9rem; }
+  .com-icones.dialogo-opcoes { grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 6px; }
+  .com-icones .opcao { padding: 4px; gap: 2px; }
+  .com-icones .opcao-icone, .com-icones .opcao-icone img, .com-icones .opcao-icone svg { width: 56px; }
+  .com-icones .opcao-icone { height: 46px; }
+  .dialogo-feedback { margin-top: 8px; padding: 6px 10px; font-size: .95rem; }
+
+  /* monte o resistor: faixas e Conferir; a tabela de cores abre por um botão (sem rolar) */
+  .monta-resistor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; align-items: center; }
+  .monta-resistor > svg, .monta-resistor .faixas-controles { grid-column: 1 / -1; }
+  .cena-ilustracao.alta .monta-resistor > svg { max-height: 16cqh; justify-self: center; width: auto; }
+  .faixas-controles { gap: 4px; }
+  .faixa-ctrl .rotulo { font-size: .875rem; line-height: 1.2; }
+  .monta-resistor #btn-conferir, .btn-tabela-cores { min-height: 44px; padding: 6px 10px; font-size: 1rem; }
+  .btn-tabela-cores { display: inline-flex; }
+  .monta-resistor .tabela-cores { display: none; }
+  .monta-resistor.ver-tabela > :not(.tabela-cores):not(.btn-tabela-cores) { display: none; }
+  .monta-resistor.ver-tabela .tabela-cores { display: block; grid-column: 1 / -1; grid-row: 1; }
+  .monta-resistor.ver-tabela .tabela-cores svg { max-height: calc(100cqh - 90px); }
+  .monta-resistor.ver-tabela .btn-tabela-cores { grid-column: 1 / -1; justify-self: center; }
+
+  /* você é o PWM: pista e gráfico lado a lado; a ajuda da barra de espaço é só do computador */
+  .pwm { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 10px; align-items: center;
+    grid-template-areas: "topo topo" "pista legenda" "pista grafico" "medidor medidor" "dica dica" "progresso progresso" "botao botao"; }
+  .pwm-topo { grid-area: topo; } .pwm-pista { grid-area: pista; width: 100%; } .pwm-legenda { grid-area: legenda; align-self: end; }
+  .pwm-grafico { grid-area: grafico; width: 100%; align-self: start; } .pwm-medidor { grid-area: medidor; margin-bottom: 18px; }
+  .pwm-dica { grid-area: dica; } .pwm-progresso { grid-area: progresso; } .pwm-botao { grid-area: botao; min-height: 48px; padding: 6px 12px; font-size: 1.05rem; }
+  .pwm-ajuda { display: none; }
+
+  /* osciloscópio: a tela à esquerda e os botões à direita (o nome fica em cima do valor, entre ◀ e ▶) */
+  .osc { gap: 2px; }
+  .cena-ilustracao:has(.osc) { padding: 4px; }
+  .osc-aparelho { grid-template-columns: minmax(0, 1fr) auto; padding: 4px; gap: 8px; }
+  .osc-tela { width: min(100%, calc((100cqh - 110px) * 1.25)); min-width: 0; border-width: 4px; }
+  .osc-controles { gap: 2px; }
+  .osc-ctrl { grid-template-columns: var(--osc-b) minmax(4.6em, auto) var(--osc-b); grid-template-rows: auto auto; padding: 1px 4px; gap: 0 4px; }
+  .osc-ctrl button { grid-row: 1 / span 2; height: 100%; min-height: var(--osc-b); }
+  .osc-ctrl button[data-d="1"] { grid-column: 3; }
+  .osc-rotulo { grid-column: 2; grid-row: 1; text-align: center; font-size: .875rem; line-height: 1.2; }
+  .osc-valor { grid-column: 2; grid-row: 2; padding: 2px 4px; }
+  .osc-tela { width: min(100%, calc((100cqh - 190px) * 1.25)); }
+  .osc-status { display: block; line-height: 1.35; }
+  .osc-status > * { margin-right: 6px; }
+  .osc-lampada { display: inline-block; vertical-align: -1px; }
+  .chefao { padding: 3px 8px 4px; }
+  .chefao-vida { height: 10px; }
+  .cena-palco.com-chefao .cena-ilustracao { top: calc(50% + 19px); max-height: calc(100% - 50px); }
+  .osc-dica { font-size: .95rem; }
+
+}
+
+/* celular deitado: cada tela cabe inteira (100dvh × 100vw), sem rolar para baixo nem para o lado.
+   Letras com pelo menos 14 px (.875rem) e alvos de toque com pelo menos 44 px. */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  html, body, #app { height: 100dvh; }
+  .tela { overflow: hidden; }
+  .barra { min-height: 52px; }
+
+  /* ---------- abertura, escolha e certificado: a janela ocupa a tela, em duas colunas */
+  .tela-janela { padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); overflow: hidden; justify-content: center; }
+  .janela-abertura, .janela-escolha, .certificado {
+    margin: 0 auto; width: min(900px, 100%); max-height: 100%; padding: 12px 16px; font-size: .875rem;
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 18px; row-gap: 8px; align-items: center; text-align: center;
   }
-  .bancada-area { padding: 6px; gap: 4px; }
-  .bancada-status { font-size: .85rem; padding: 2px 4px; }
-  .bancada-lateral { position: sticky; top: 8px; max-height: calc(100dvh - 16px); overflow-y: auto; gap: 8px; }
-  .dica-monitora { padding: 6px; gap: 6px; }
+  .janela-abertura > *, .janela-escolha > *, .certificado > * { grid-column: 1; }
+  .logo { font-size: 3rem; justify-self: center; }
+  .subtitulo { font-size: .875rem; }
+  .janela h1 { font-size: 1.25rem; }
+  .janela-abertura .convite, .janela-abertura .passos-jogo { grid-column: 2; }
+  .janela-abertura .convite { grid-row: 1; text-align: left; line-height: 1.35; font-size: .875rem; align-self: end; }
+  .janela-abertura .passos-jogo { grid-row: 2 / span 4; align-self: start; gap: 6px; margin: 0; }
+  .passos-jogo li { grid-template-columns: 36px minmax(0, 1fr); gap: 8px; padding: 4px 8px; line-height: 1.3; font-size: .875rem; }
+  .passo-icone { width: 36px; height: 30px; }
+  .passo-icone img, .passo-icone svg { width: 36px; }
+  .acoes-abertura { gap: 4px; }
+  .btn-grande { font-size: 1.1rem; padding: 8px 20px; min-height: 48px; }
+  .creditos { font-size: .875rem; }
+  .janela-abertura { grid-template-rows: repeat(5, auto); }
+
+  .janela-escolha { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .janela-escolha h2 { grid-column: 2; grid-row: 1; font-size: 1.3rem; }
+  .janela-escolha .lista-personagens { grid-column: 1; grid-row: 1 / span 3; gap: 8px; }
+  .janela-escolha .campo-nome { grid-column: 2; grid-row: 2; justify-self: center; }
+  .janela-escolha .acoes-abertura { grid-column: 2; grid-row: 3; }
+  .campo-nome input { font-size: 1.05rem; padding: 8px 12px; }
+  .opcao-personagem { padding: 4px 4px 2px; }
+  .opcao-personagem .sprite { zoom: calc(2 / 3); }
+
+  .certificado { border-width: 6px; row-gap: 4px; }
+  .certificado .logo { font-size: 2.4rem; }
+  .certificado h2 { font-size: 1.05rem; }
+  .certificado #cert-avatar { zoom: .5; }
+  .certificado .nome { font-size: 1.6rem; padding: 0 12px 2px; }
+  .certificado p { line-height: 1.35; }
+  .certificado > p:nth-of-type(2), .certificado ul { grid-column: 2; }
+  .certificado > p:nth-of-type(2) { grid-row: 1 / span 2; align-self: end; text-align: left; }
+  .certificado ul { grid-row: 3 / span 5; align-self: start; text-align: left; gap: 2px; }
+  .certificado li .estrelas { font-size: .875rem; }
+  .certificado .data { font-size: .875rem; }
+
+  /* ---------- mapa: as oficinas num carrossel com setas (sem rolar a página) */
+  #tela-mapa { overflow: hidden; }
+  .mapa-conteudo {
+    flex: 1; min-height: 0; width: 100%; padding: 4px max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left));
+    display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 4px 8px;
+  }
+  .carrossel { grid-column: 1 / -1; }
+  .mapa-ola { gap: 10px; flex: none; }
+  #mapa-avatar { zoom: .5; }
+  .mapa-ola h2 { font-size: 1.3rem; white-space: nowrap; }
+  .mapa-ola .apresentacao { display: none; }
+  .mapa-rodape { flex-wrap: nowrap; gap: 0 4px; justify-content: flex-end; }
+  .mapa-rodape .btn-link { white-space: nowrap; padding: 10px 8px; }
+  .mapa-rodape .btn { min-height: 44px; padding: 6px 14px; font-size: .95rem; }
+  .carrossel { min-height: 0; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 6px; align-items: stretch; }
+  .seta-carrossel {
+    display: grid; place-items: center; border: 3px solid rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .1); color: #fff; font-size: 1.1rem;
+  }
+  .seta-carrossel:disabled { opacity: .3; }
+  .lista-oficinas {
+    position: relative; display: grid; grid-template-columns: none; grid-auto-flow: column; gap: 10px;
+    grid-auto-columns: calc((100% - 10px) / 2); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+    scrollbar-width: none; padding: 0 6px 6px 0; overscroll-behavior-x: contain;
+  }
+  .lista-oficinas::-webkit-scrollbar { display: none; }
+  .cartao-oficina { scroll-snap-align: start; padding: 8px 10px; gap: 2px; box-shadow: 4px 4px 0 rgba(8, 2, 16, .55); min-height: 0; overflow: hidden; }
+  .cartao-oficina .num, .cartao-oficina .status { font-size: .875rem; }
+  .cartao-oficina h3 { font-size: 1.05rem; }
+  .cartao-oficina p { font-size: .875rem; line-height: 1.3; }
+
+  /* ---------- bancada: a placa ocupa a altura toda; dica, peças e botões ficam numa gaveta
+     que abre pelas abas da direita (e fecha tocando de novo na aba ou na placa) */
+  #tela-bancada { overflow: hidden; }
+  #tela-bancada .barra { min-height: 0; padding-top: 3px; padding-bottom: 3px; }
+  .bancada-objetivo { font-size: .875rem; line-height: 1.3; }
+  .bancada-corpo, .bancada-corpo.com-codigo {
+    position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 72px; grid-template-areas: "placa abas"; gap: 6px; align-items: stretch;
+    padding: 6px max(6px, env(safe-area-inset-right)) 6px max(6px, env(safe-area-inset-left));
+  }
+  .bancada-area { padding: 4px; gap: 2px; min-height: 0; }
+  .placa-rolagem { flex: 1; min-height: 0; overflow: hidden; container-type: size; display: grid; place-items: center start; }
+  #placa { width: min(100cqw, 100cqh * var(--proporcao, 1.86)); height: auto; min-width: 0; }
+  .bancada-status { font-size: .875rem; padding: 0 4px; gap: 0; line-height: 1.3; flex: none; }
+  .bancada-status .conexao { min-height: 1.3em; }
+
+  .abas-bancada { grid-area: abas; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+  .abas-bancada .aba {
+    flex: 1 1 0; min-height: 44px; max-height: 64px; padding: 2px; position: relative;
+    border: 3px solid #1c1a22; background: #4a4758; color: #f1ecf6; font-weight: 600; font-size: .875rem; box-shadow: inset -3px -3px 0 rgba(0, 0, 0, .25);
+  }
+  .abas-bancada .aba[hidden] { display: none; }
+  .abas-bancada .aba[aria-pressed="true"] { background: var(--creme); color: var(--tinta); border-color: var(--rosa); box-shadow: none; }
+  .abas-bancada .aba.novidade::after { content: ""; position: absolute; top: 4px; right: 4px; width: 10px; height: 10px; background: var(--rosa); border: 2px solid var(--tinta); animation: piscar-seta .9s steps(1) infinite; }
+  .abas-bancada .aba-conferir { background: var(--rosa-escuro); color: #fff; margin-top: auto; }
+  .abas-bancada .aba-conferir:disabled { opacity: .45; }
+
+  /* a gaveta: por cima da placa, encostada nas abas */
+  .bancada-lateral {
+    position: absolute; z-index: 5; top: 6px; bottom: 6px; right: calc(72px + 12px + env(safe-area-inset-right)); width: min(250px, 36vw);
+    display: none; flex-direction: column; gap: 6px; padding: 6px; max-height: none; overflow: hidden;
+    background: #26232f; border: var(--px) solid #0e0a14; box-shadow: var(--sombra);
+  }
+  #tela-bancada[data-aba="dica"] .bancada-lateral, #tela-bancada[data-aba="pecas"] .bancada-lateral, #tela-bancada[data-aba="acoes"] .bancada-lateral { display: flex; }
+  #tela-bancada:not([data-aba="dica"]) .dica-monitora,
+  #tela-bancada:not([data-aba="acoes"]) .acoes,
+  #tela-bancada:not([data-aba="pecas"]) .gaveta { display: none; }
+  .dica-monitora { padding: 8px; gap: 8px; flex: 1; min-height: 0; align-content: start; overflow: hidden; }
   .dica-avatar { zoom: .67; }
-  .dica-texto { font-size: .85rem; }
-  .acoes { gap: 6px; }
-  .acoes .btn { padding: 8px; font-size: .9rem; }
-  .acao { padding: 6px; font-size: .85rem; }
-  .gaveta { padding: 8px; gap: 6px; }
-  .gaveta h3 { font-size: .95rem; }
-  .item-gaveta { padding: 4px 6px; font-size: .85rem; }
-  .item-gaveta svg { width: 32px; }
+  .dica-texto { font-size: .875rem; line-height: 1.4; }
+  .acoes { gap: 6px; flex: 1; align-content: start; }
+  .acoes .btn { padding: 6px 8px; font-size: .95rem; min-height: 48px; }
+  .acao { padding: 4px 6px; font-size: .875rem; min-height: 44px; }
+  .gaveta { padding: 6px; gap: 4px; flex: 1; min-height: 0; border: 0; background: none; }
+  .gaveta h3 { display: none; }
+  /* peças em ladrilhos: o nome fica no title/aria e no texto da instrução depois de escolher */
+  #gaveta-itens { display: flex; flex-wrap: wrap; gap: 5px; align-content: flex-start; }
+  .gaveta-grupo, .gaveta-grupo .gaveta-itens { display: contents; }
+  .gaveta-grupo > span { display: none; }
+  .item-gaveta { min-width: 44px; min-height: 44px; padding: 3px 6px; justify-content: center; font-size: .875rem; }
+  .item-gaveta svg { width: 34px; }
+  .item-gaveta:not([data-tipo="resistor"]) > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .item-gaveta { position: relative; }
+  .item-gaveta[data-tipo="fio"] { width: 44px; padding: 0; }
+
+  /* o código do Arduino: cobre a bancada inteira (até a barra), com setup() e loop() lado a lado;
+     os botões Placa e Enviar ficam embaixo do setup(), que é curto */
+  #tela-bancada .painel-codigo { display: none; }
+  #tela-bancada[data-aba="codigo"] .painel-codigo:not([hidden]) {
+    display: grid; position: fixed; inset: 0; z-index: 30; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); grid-template-rows: minmax(0, 1fr) auto; gap: 6px;
+    padding: 6px max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left));
+  }
+  .codigo-topo-celular { display: flex; gap: 8px; align-items: center; grid-column: 1; grid-row: 2; }
+  .codigo-topo-celular .btn { min-height: 44px; padding: 2px 14px; font-size: 1rem; }
+  .codigo-topo-celular #btn-enviar-celular { margin-left: auto; background: var(--ok); }
+  .painel-codigo h3, .painel-ajuda { display: none; }
+  .editor-arduino { display: contents; }
+  .funcao { background: #0f1f24; border: 3px solid #0a1417; min-height: 0; overflow: hidden; }
+  .funcao[data-fase="setup"] { grid-column: 1; grid-row: 1; }
+  .funcao[data-fase="loop"] { grid-column: 2; grid-row: 1 / span 2; }
+  .editor-topo { display: none; } /* parado/rodando aparece no botão Enviar/Parar */
+  .funcao { padding: 4px 8px; gap: 2px; }
+  .funcao + .funcao { border-top: 3px solid #0a1417; }
+  .comentario { display: none; }
+  .vazio { padding-top: 6px; padding-bottom: 6px; }
+  .adicionar { padding: 2px 0 2px 8px; }
+  .linha-codigo { padding: 1px 0 1px 4px; min-width: 0; flex-wrap: wrap; row-gap: 2px; }
+  .linha-codigo:focus { outline: none; }
+  .linha-codigo:focus-within { background: #17323a; }
+  .linha-codigo select { appearance: none; -webkit-appearance: none; padding: 0 6px; min-height: 44px; min-width: 44px; text-align: center; }
+  .linha-codigo .ctrl { margin-left: auto; }
+  .linha-codigo .ctrl button { width: 44px; height: 44px; font-size: .875rem; }
+  .linha-codigo:not(:focus-within) .ctrl [data-acao="subir"], .linha-codigo:not(:focus-within) .ctrl [data-acao="descer"] { display: none; }
+  .adicionar { gap: 4px; }
+  .adicionar button { min-height: 44px; padding: 2px 6px; }
+  .funcao > .assinatura:last-child { line-height: 1.1; }
+
+  /* janelas de "Funcionou!", "Tem certeza?" e fim de oficina */
+  .modal { padding: 8px; }
+  .modal-cartao { padding: 12px 16px; gap: 8px; max-height: calc(100% - 8px); width: min(560px, 100%); }
+  .modal-cartao h2 { font-size: 1.3rem; }
+  .modal-cartao p { line-height: 1.4; font-size: .95rem; }
+  .modal-cartao .palco-mini { zoom: .6; }
+  .modal-cartao .estrelas { font-size: 1.6rem; }
+}
+
+/* celular deitado e baixinho (até 400 px de altura): menos texto na abertura; com o teclado aberto, a escolha encolhe */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 400px) {
+  .janela-abertura .convite { display: none; }
+  .janela-abertura .passos-jogo { grid-row: 1 / span 5; align-self: center; }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 260px) {
+  .janela-escolha { padding: 8px 12px; row-gap: 4px; }
+  .janela-escolha h2 { display: none; }
+  .janela-escolha .opcao-personagem .sprite { zoom: .4; }
+  .janela-escolha .lista-personagens { gap: 4px; }
+  .janela-escolha .campo-nome { grid-row: 1; }
+  .janela-escolha .acoes-abertura { grid-row: 2; }
+  .janela-escolha .btn-link { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

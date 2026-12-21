@@ -4,6 +4,15 @@ O que mudou no jogo, da mudança mais recente para a mais antiga. Serve para a e
 que conferir no site: <https://bliss-vital.github.io/labe-jogo/>. O conteúdo de cada oficina está em
 [`CONTEUDO.md`](CONTEUDO.md).
 
+## 21/12/2026
+
+- **Celular só deitado:** com o celular em pé aparece o aviso "Vire o celular". Deitado, nenhuma tela
+  precisa passar o dedo: o mapa das oficinas virou um carrossel com setas, a abertura, a escolha e o
+  certificado ficaram em duas colunas, e a bancada tem abas (Dica, Peças, Ações, Conferir) à direita.
+  No computador, nada muda.
+- **Quem acompanha o desafio:** no editor das oficinas, o passo de desafio ganhou o campo "Quem".
+- **Monitoras:** a oficina 2 agora é da Julia, e a parte de série e paralelo da oficina 4 é da Laura.
+
 ## 17/12/2026
 
 - **Jogar pelo celular:** o jogo ficou bom de jogar no navegador do celular, em pé e deitado. No

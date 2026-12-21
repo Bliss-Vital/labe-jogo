@@ -122,7 +122,7 @@ const Arduino = (() => {
     const def = COMANDOS[ins.cmd];
     const args = def.campos.map(([campo, lista]) =>
       `<select data-campo="${campo}" aria-label="${campo}">${opcoes(lista, ins[campo])}</select>`).join(', ');
-    return `<div class="linha-codigo" data-fase="${f}" data-i="${i}" title="${def.ajuda}">
+    return `<div class="linha-codigo" data-fase="${f}" data-i="${i}" title="${def.ajuda}" tabindex="-1">
       <span class="cod"><span class="fn">${ins.cmd}</span>(${args});</span>
       <span class="ctrl"><button type="button" data-acao="subir" aria-label="Subir linha">▲</button><button type="button" data-acao="descer" aria-label="Descer linha">▼</button><button type="button" data-acao="apagar" aria-label="Apagar linha">✕</button></span>
     </div>`;

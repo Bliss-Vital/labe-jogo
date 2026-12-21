@@ -29,6 +29,7 @@
  *                                                    minijogo dos botões do osciloscópio (veja osciloscopio.js);
  *                                                    meta: 'volts' | 'tempo' | 'trigger' | 'tudo'
  *   { tipo: 'desafio', id: 'primeiro-led' }           abre a bancada (veja desafios.js)
+ *     quem: 'aline' (opcional) troca quem acompanha o desafio; sem ele, vale a monitora da ficha do desafio
  *
  * Uma oficina com chefao: 'Nome' mostra a barra de vida do chefão no alto da cena:
  * cada pergunta e cada rodada do osciloscópio acertada tira um pedaço dela.
@@ -114,15 +115,15 @@ const OFICINAS = [
     titulo: 'O código de cores',
     resumo: 'Descubra o valor de um resistor só olhando as faixas coloridas, e conheça a Lei de Ohm.',
     passos: [
-      { cenario: 'laboratorio', quem: 'suzanne', texto: 'Oi, {nome}! Eu sou a Suzanne, monitora do LABe. Hoje a missão é descobrir a identidade de cada resistor.' },
-      { quem: 'suzanne', ilustracao: 'resistor:marrom,preto,vermelho', texto: 'Os resistores são pequenos demais para escrever números neles. Por isso usam **faixas coloridas**: cada cor representa um número.' },
-      { quem: 'suzanne', ilustracao: 'codigo-cores', texto: 'Essa é a tabela: preto 0, marrom 1, vermelho 2, laranja 3, amarelo 4, verde 5, azul 6, violeta 7, cinza 8 e branco 9.' },
-      { quem: 'suzanne', texto: 'A 1ª faixa é o primeiro dígito, a 2ª é o segundo dígito e a 3ª é o **multiplicador**: quantos zeros a gente coloca depois.' },
-      { quem: 'suzanne', ilustracao: 'resistor-explicado:marrom,preto,vermelho', texto: 'Por exemplo: marrom (1), preto (0) e vermelho (2 zeros) dá 1 0 00 = **1000 Ω**, que também se escreve 1 kΩ.' },
-      { quem: 'suzanne', texto: 'A 4ª faixa, geralmente dourada, é a **tolerância**: o valor real pode variar 5% pra mais ou pra menos.' },
+      { cenario: 'laboratorio', quem: 'julia', texto: 'Oi, {nome}! Eu sou a Julia, monitora do LABe. Hoje a missão é descobrir a identidade de cada resistor.' },
+      { quem: 'julia', ilustracao: 'resistor:marrom,preto,vermelho', texto: 'Os resistores são pequenos demais para escrever números neles. Por isso usam **faixas coloridas**: cada cor representa um número.' },
+      { quem: 'julia', ilustracao: 'codigo-cores', texto: 'Essa é a tabela: preto 0, marrom 1, vermelho 2, laranja 3, amarelo 4, verde 5, azul 6, violeta 7, cinza 8 e branco 9.' },
+      { quem: 'julia', texto: 'A 1ª faixa é o primeiro dígito, a 2ª é o segundo dígito e a 3ª é o **multiplicador**: quantos zeros a gente coloca depois.' },
+      { quem: 'julia', ilustracao: 'resistor-explicado:marrom,preto,vermelho', texto: 'Por exemplo: marrom (1), preto (0) e vermelho (2 zeros) dá 1 0 00 = **1000 Ω**, que também se escreve 1 kΩ.' },
+      { quem: 'julia', texto: 'A 4ª faixa, geralmente dourada, é a **tolerância**: o valor real pode variar 5% pra mais ou pra menos.' },
       { quem: 'livia', texto: 'Oi! Eu sou a Lívia, técnica do laboratório. Dica de quem já leu muito resistor: a faixa da tolerância fica mais afastada das outras. Comece a ler sempre pelo outro lado!' },
       {
-        tipo: 'quiz', quem: 'suzanne', ilustracao: 'resistor:vermelho,vermelho,marrom', pergunta: 'Sua vez! Qual o valor deste resistor?',
+        tipo: 'quiz', quem: 'julia', ilustracao: 'resistor:vermelho,vermelho,marrom', pergunta: 'Sua vez! Qual o valor deste resistor?',
         opcoes: [
           { texto: '220 Ω', certa: true, resposta: 'Vermelho (2), vermelho (2), marrom (1 zero): 220 Ω. Esse é o resistor que mais vamos usar com LEDs!' },
           { texto: '22 Ω', resposta: 'Quase! A 3ª faixa é marrom: ela manda colocar **um** zero depois do 22.' },
@@ -131,7 +132,7 @@ const OFICINAS = [
         ],
       },
       {
-        tipo: 'quiz', quem: 'suzanne', ilustracao: 'resistor:vermelho,preto,laranja', pergunta: 'E este aqui?',
+        tipo: 'quiz', quem: 'julia', ilustracao: 'resistor:vermelho,preto,laranja', pergunta: 'E este aqui?',
         opcoes: [
           { texto: '20 000 Ω', certa: true, resposta: 'Vermelho (2), preto (0), laranja (3 zeros): 20 000 Ω = 20 kΩ. Arrasou!' },
           { texto: '2000 Ω', resposta: 'Laranja é 3, então são **três** zeros depois do 20.' },
@@ -140,7 +141,7 @@ const OFICINAS = [
         ],
       },
       {
-        tipo: 'quiz', quem: 'suzanne', ilustracao: 'resistor:marrom,preto,laranja', pergunta: 'Agora um mais difícil:',
+        tipo: 'quiz', quem: 'julia', ilustracao: 'resistor:marrom,preto,laranja', pergunta: 'Agora um mais difícil:',
         opcoes: [
           { texto: '10 kΩ', certa: true, resposta: 'Marrom (1), preto (0), laranja (3 zeros): 10 000 Ω = 10 kΩ!' },
           { texto: '1 kΩ', resposta: 'Laranja é 3, então são **três** zeros depois do 10.' },
@@ -149,8 +150,8 @@ const OFICINAS = [
         ],
       },
       {
-        tipo: 'resistor', quem: 'suzanne', ilustracao: null, alvo: 4700, dica: 'Pensa: 47 seguido de quantos zeros?',
-        medir: { quem: 'suzanne', texto: 'Montou! Agora vamos conferir com o **multímetro**. Para medir resistência, o seletor tem que ficar no **Ω** (ohm). Gira o seletor até onde a seta aponta.', pontas: 'Isso, no Ω! Agora encoste as pontas de prova: a **vermelha** numa perna do resistor e a **preta** na outra.', polaridade: 'O visor marcou **{medida}**! E repara: o resistor **não tem polaridade**, não tem lado certo. Tanto faz qual ponta vai em qual perna. Se quiser, troque as pontas e veja.', trocou: 'Trocou as pontas e o visor continua em {medida}: resistor não tem lado certo!', sucesso: '{medida}: pertinho dos 4,7 kΩ das cores. A faixa dourada diz que ele pode variar até 5%.' },
+        tipo: 'resistor', quem: 'julia', ilustracao: null, alvo: 4700, dica: 'Pensa: 47 seguido de quantos zeros?',
+        medir: { quem: 'julia', texto: 'Montou! Agora vamos conferir com o **multímetro**. Para medir resistência, o seletor tem que ficar no **Ω** (ohm). Gira o seletor até onde a seta aponta.', pontas: 'Isso, no Ω! Agora encoste as pontas de prova: a **vermelha** numa perna do resistor e a **preta** na outra.', polaridade: 'O visor marcou **{medida}**! E repara: o resistor **não tem polaridade**, não tem lado certo. Tanto faz qual ponta vai em qual perna. Se quiser, troque as pontas e veja.', trocou: 'Trocou as pontas e o visor continua em {medida}: resistor não tem lado certo!', sucesso: '{medida}: pertinho dos 4,7 kΩ das cores. A faixa dourada diz que ele pode variar até 5%.' },
         texto: 'Agora o contrário: monte um resistor de **4,7 kΩ** (4700 Ω) escolhendo as cores das faixas.',
       },
       { ilustracao: null, quem: 'livia', texto: 'Na oficina de verdade a gente confere assim mesmo, resistor por resistor. Teve gente que saiu dizendo: “descobri minha resistência!”' },
@@ -175,7 +176,7 @@ const OFICINAS = [
           { texto: '100 V', resposta: 'Confere: 1000 × 0,01 dá quanto?' },
         ],
       },
-      { ilustracao: null, quem: 'suzanne', texto: 'Mandou muito bem, {nome}! Na próxima oficina a gente finalmente vai para a bancada montar o primeiro circuito.' },
+      { ilustracao: null, quem: 'julia', texto: 'Mandou muito bem, {nome}! Na próxima oficina a gente finalmente vai para a bancada montar o primeiro circuito.' },
     ],
   },
 
@@ -225,20 +226,20 @@ const OFICINAS = [
       { cenario: 'laboratorio', quem: 'leticia', ilustracao: 'serie', texto: 'Oi de novo, {nome}! Existem duas formas principais de ligar vários componentes: em **série** e em **paralelo**.' },
       { quem: 'leticia', texto: 'Em **série**, os componentes ficam um depois do outro, num caminho único. A mesma corrente passa por todos, e a tensão da fonte se divide entre eles.' },
       { quem: 'leticia', ilustracao: 'paralelo', texto: 'Em **paralelo**, cada componente tem seu próprio caminho entre os mesmos dois pontos. A tensão é a mesma para todos e a corrente se divide.' },
-      { quem: 'suzanne', texto: 'As tomadas e lâmpadas da sua casa são ligadas em paralelo. Já naqueles pisca-piscas antigos de Natal, ligados em série, uma lampadinha queimada apagava todas!' },
+      { quem: 'laura', texto: 'As tomadas e lâmpadas da sua casa são ligadas em paralelo. Já naqueles pisca-piscas antigos de Natal, ligados em série, uma lampadinha queimada apagava todas!' },
       {
-        tipo: 'quiz', quem: 'suzanne', pergunta: 'Num circuito em **série**, se um LED queimar e abrir o circuito, o que acontece com os outros?',
+        tipo: 'quiz', quem: 'laura', pergunta: 'Num circuito em **série**, se um LED queimar e abrir o circuito, o que acontece com os outros?',
         opcoes: [
           { texto: 'Apagam também', certa: true, resposta: 'Isso! Com o caminho único interrompido, a corrente para em todo o circuito.' },
           { texto: 'Continuam acesos', resposta: 'Isso aconteceria em paralelo! Em série só existe um caminho.' },
           { texto: 'Brilham mais forte', resposta: 'Sem caminho, não passa corrente nenhuma...' },
         ],
       },
-      { quem: 'suzanne', ilustracao: null, texto: 'Desafio: acenda **dois LEDs em série** com um resistor.' },
+      { quem: 'laura', ilustracao: null, texto: 'Desafio: acenda **dois LEDs em série** com um resistor.' },
       { tipo: 'desafio', id: 'serie' },
       { quem: 'leticia', texto: 'Viu que eles brilham menos? Os dois LEDs “usam” uns 4 V juntos, sobra só 1 V no resistor, e a corrente diminui.' },
-      { quem: 'suzanne', texto: 'Agora o contrário: acenda **dois LEDs em paralelo**. Dica: um resistor para cada LED!' },
-      { tipo: 'desafio', id: 'paralelo' },
+      { quem: 'laura', texto: 'Agora o contrário: acenda **dois LEDs em paralelo**. Dica: um resistor para cada LED!' },
+      { tipo: 'desafio', id: 'paralelo', quem: 'laura' },
       {
         tipo: 'quiz', quem: 'leticia', pergunta: 'Na ligação em **paralelo**, a corrente que sai da fonte é:',
         opcoes: [

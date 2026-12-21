@@ -361,6 +361,11 @@ function cartaoPasso(o, p, j, erro) {
   const cabeca = el('div', { class: 'linha' }, el('span', { class: 'badge' }, TIPOS[t] || t));
   if (t !== 'desafio') cabeca.append(el('label', {}, 'Quem:', seletorQuem(p)));
   if (t === 'desafio') {
+    const daFicha = DESAFIOS[p.id] && DESAFIOS[p.id].monitora;
+    cabeca.append(el('label', {}, 'Quem:', el('select', { onchange: e => mudar(() => { if (e.target.value) p.quem = e.target.value; else delete p.quem; }) },
+      el('option', { value: '', selected: !p.quem }, `— a do desafio (${daFicha ? nomeDe(daFicha) : '?'}) —`),
+      ...Object.keys(dados.PERSONAGENS).map(id => el('option', { value: id, selected: p.quem === id }, nomeDe(id))),
+      p.quem && !dados.PERSONAGENS[p.quem] ? el('option', { value: p.quem, selected: true }, `⚠ ${p.quem}`) : null)));
     cabeca.append(el('label', {}, 'Qual:', el('select', { onchange: e => mudar(() => { p.id = e.target.value; }) },
       ...Object.entries(DESAFIOS).map(([id, d]) => el('option', { value: id, selected: p.id === id }, `${d.titulo} (${id})`)),
       DESAFIOS[p.id] ? null : el('option', { selected: true }, `⚠ ${p.id}`))));
@@ -413,7 +418,7 @@ function cartaoPasso(o, p, j, erro) {
   }
 
   return el('div', { class: `passo tipo-${t}` + (erro ? ' com-erro' : '') },
-    el('div', { class: 'lado' }, el('span', { class: 'num' }, j + 1), t === 'desafio' ? rosto(DESAFIOS[p.id] && DESAFIOS[p.id].monitora) : rosto(p.quem)),
+    el('div', { class: 'lado' }, el('span', { class: 'num' }, j + 1), t === 'desafio' ? rosto(p.quem || (DESAFIOS[p.id] && DESAFIOS[p.id].monitora)) : rosto(p.quem)),
     corpo);
 }
 
