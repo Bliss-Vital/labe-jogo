@@ -483,7 +483,7 @@ const Bancada = (() => {
     const grupo = (titulo, itens) => `<div class="gaveta-grupo"><span>${titulo}</span><div class="gaveta-itens">${itens.join('')}</div></div>`;
     const item = (ferr, icone, rotulo) => {
       ferramentas.push(ferr);
-      return `<button type="button" class="item-gaveta" data-i="${ferramentas.length - 1}" title="${rotulo}">${icone}<span>${rotulo}</span></button>`;
+      return `<button type="button" class="item-gaveta" data-i="${ferramentas.length - 1}" data-tipo="${ferr.tipo}" title="${rotulo}">${icone}<span>${rotulo}</span></button>`;
     };
     let html = '';
     if (g.resistores && g.resistores.length) html += grupo('Resistores', g.resistores.map(v => item({ tipo: 'resistor', valor: v }, miniResistor(v), Arte.ohms(v))));
@@ -771,7 +771,9 @@ const Bancada = (() => {
     if (cfg.gaveta.multimetro !== 'seletor') modoMM = 'V';
     ferramenta = null; primeiro = null; selecionada = null; hover = null;
     piscadas = {}; bipes = {}; antes = {};
-    svg.setAttribute('viewBox', `0 0 ${cfg.gaveta.multimetro ? W : BX + LARG + 16} ${H}`);
+    const largura = cfg.gaveta.multimetro ? W : BX + LARG + 16;
+    svg.setAttribute('viewBox', `0 0 ${largura} ${H}`);
+    svg.style.setProperty('--proporcao', (largura / H).toFixed(4)); // celular deitado: a placa ocupa a altura toda sem sair da tela
     el.conexao.textContent = '';
     document.getElementById('painel-codigo').hidden = !modoArduino;
     document.querySelector('.bancada-corpo').classList.toggle('com-codigo', modoArduino);

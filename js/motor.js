@@ -638,8 +638,10 @@ const Som = (() => {
     Object.assign(bancada, { desafio: d, concluido: false, dica: 0, autoAtiva: false, contexto: null });
     $('#btn-conferir').disabled = false;
     $('#bancada-objetivo').innerHTML = `<span class="rotulo">${escapar(d.titulo)}:</span>${formatar(d.objetivo)}`;
-    const m = PERSONAGENS[d.monitora];
-    $('#dica-avatar').innerHTML = rostoMonitora(d.monitora, 3);
+    // quem acompanha: a do passo (quem: 'aline'), ou a que está na ficha do desafio
+    bancada.monitora = PERSONAGENS[p.quem] ? p.quem : d.monitora;
+    const m = PERSONAGENS[bancada.monitora];
+    $('#dica-avatar').innerHTML = rostoMonitora(bancada.monitora, 3);
     $('#dica-nome').textContent = m.nome;
     mostrarDica(formatar(d.intro || 'Bora montar! Quando terminar, aperte **Conferir**. Se precisar, peça uma dica.'));
     $('#btn-dica').disabled = !(d.dicas && d.dicas.length);
@@ -683,8 +685,9 @@ const Som = (() => {
   function mostrarSucessoDesafio(d) {
     Som.tocar('sucesso');
     confete();
-    const m = PERSONAGENS[d.monitora];
-    const caixa = modal(`<div class="palco-mini">${spriteMonitora(d.monitora, 3)}${spriteJogadora(3)}</div><h2>Funcionou!</h2><p><strong>${escapar(m.nome)}:</strong> ${formatar(d.sucesso)}</p>
+    const quem = bancada.monitora || d.monitora;
+    const m = PERSONAGENS[quem];
+    const caixa = modal(`<div class="palco-mini">${spriteMonitora(quem, 3)}${spriteJogadora(3)}</div><h2>Funcionou!</h2><p><strong>${escapar(m.nome)}:</strong> ${formatar(d.sucesso)}</p>
       <div class="modal-acoes"><button class="btn" id="btn-seguir">Continuar a história ▶</button></div>`);
     caixa.querySelector('#btn-seguir').addEventListener('click', () => {
       fecharModal();
@@ -775,8 +778,7 @@ const Som = (() => {
     $('#dialogo-seta').textContent = 'toque para continuar ▼';
     $('#painel-codigo .painel-ajuda').textContent = paraToque($('#painel-codigo .painel-ajuda').textContent);
   }
-  // bancada em pé: o aviso pede para virar o celular; quem não puder virar continua assim mesmo
-  $('#btn-ficar-em-pe').addEventListener('click', () => { $('#tela-bancada').classList.add('em-pe'); Som.tocar('clique'); });
+  // celular em pé, celular deitado (abas da bancada, setas do mapa): veja celular.js
   // quando o teclado virtual abre, o campo do nome continua à vista
   $('#nome').addEventListener('focus', () => {
     if (TOQUE) setTimeout(() => $('#nome').scrollIntoView({ block: 'center', behavior: reduzirMovimento ? 'auto' : 'smooth' }), 350);

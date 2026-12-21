@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap">
 <!-- só os números 0–9 vêm da Silkscreen: na Pixelify o 2 e o 5 se confundem com 8 e S -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&text=0123456789&display=swap">
-<link rel="stylesheet" href="css/estilo.css?v=4">
+<link rel="stylesheet" href="css/estilo.css?v=5">
 </head>
 <body>
 <div id="app">
@@ -65,7 +65,11 @@
     <div class="mapa-conteudo">
       <div class="mapa-ola"><span id="mapa-avatar"></span><div><h2 id="mapa-saudacao">Olá!</h2>
         <p class="apresentacao">Cada oficina tem uma conversa com as monitoras e uma parte de mão na massa na bancada. Complete uma para liberar a próxima.</p></div></div>
-      <div id="lista-oficinas" class="lista-oficinas"></div>
+      <div class="carrossel">
+        <button type="button" class="seta-carrossel" data-dir="-1" aria-label="Oficinas anteriores">◀</button>
+        <div id="lista-oficinas" class="lista-oficinas"></div>
+        <button type="button" class="seta-carrossel" data-dir="1" aria-label="Próximas oficinas">▶</button>
+      </div>
       <div class="mapa-rodape">
         <button type="button" class="btn" id="btn-certificado" hidden>Ver meu certificado</button>
         <button type="button" class="btn-link" id="btn-trocar-personagem">Trocar personagem</button>
@@ -105,17 +109,6 @@
       <div class="bancada-objetivo" id="bancada-objetivo"></div>
       <button type="button" class="btn-icone btn-som"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="1" y="5" width="3" height="6"/><rect x="4" y="4" width="2" height="8"/><rect x="6" y="2" width="2" height="12"/><g class="ondas"><rect x="10" y="5" width="2" height="6"/><rect x="13" y="3" width="2" height="10"/></g><g class="xis"><rect x="10" y="5" width="2" height="2"/><rect x="12" y="7" width="2" height="2"/><rect x="14" y="9" width="2" height="2"/><rect x="14" y="5" width="2" height="2"/><rect x="10" y="9" width="2" height="2"/></g></svg></button>
     </header>
-    <div class="aviso-girar" id="aviso-girar" role="dialog" aria-modal="true" aria-labelledby="aviso-girar-titulo">
-      <div class="janela">
-        <svg viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor">
-          <g class="celular-em-pe"><rect x="8" y="3" width="8" height="2"/><rect x="8" y="19" width="8" height="2"/><rect x="6" y="5" width="2" height="14"/><rect x="16" y="5" width="2" height="14"/><rect x="11" y="16" width="2" height="2"/></g>
-          <g class="celular-deitado"><rect x="5" y="6" width="14" height="2"/><rect x="5" y="16" width="14" height="2"/><rect x="3" y="8" width="2" height="8"/><rect x="19" y="8" width="2" height="8"/><rect x="15" y="11" width="2" height="2"/></g>
-        </svg>
-        <h2 id="aviso-girar-titulo">Vire o celular</h2>
-        <p>A bancada fica <strong>bem maior deitada</strong>: os furos da protoboard ficam mais fáceis de tocar.</p>
-        <button type="button" class="btn-link" id="btn-ficar-em-pe">Continuar em pé</button>
-      </div>
-    </div>
     <div class="bancada-corpo">
       <div class="bancada-area">
         <div class="placa-rolagem"><svg id="placa" role="application" aria-label="Protoboard com fonte e multímetro"></svg></div>
@@ -125,6 +118,10 @@
         </div>
       </div>
       <section class="painel-codigo" id="painel-codigo" hidden aria-label="Código do Arduino">
+        <div class="codigo-topo-celular">
+          <button type="button" class="btn btn-claro" data-aba-fechar>◀ Placa</button>
+          <button type="button" class="btn" id="btn-enviar-celular">▶ Enviar</button>
+        </div>
         <h3>Código do Arduino</h3>
         <p class="painel-ajuda">Clique nos comandos para adicionar, escolha os valores e depois envie para a placa.</p>
         <div class="editor-arduino" id="editor-arduino"></div>
@@ -148,6 +145,13 @@
           <div id="gaveta-itens"></div>
         </div>
       </aside>
+      <nav class="abas-bancada" aria-label="Painéis da bancada">
+        <button type="button" class="aba" data-aba="dica" aria-pressed="false">Dica</button>
+        <button type="button" class="aba" data-aba="pecas" aria-pressed="false">Peças</button>
+        <button type="button" class="aba" data-aba="acoes" aria-pressed="false">Ações</button>
+        <button type="button" class="aba" data-aba="codigo" aria-pressed="false" hidden>Código</button>
+        <button type="button" class="aba aba-conferir" id="btn-conferir-aba">Conferir</button>
+      </nav>
     </div>
   </section>
 
@@ -168,16 +172,30 @@
   </section>
 
 </div>
-<script src="js/arte.js?v=4"></script>
-<script src="js/pixel.js?v=4"></script>
-<script src="js/simulador.js?v=4"></script>
-<script src="js/historia.js?v=4"></script>
-<script src="js/desafios.js?v=4"></script>
-<script src="js/arduino.js?v=4"></script>
-<script src="js/pwm.js?v=4"></script>
-<script src="js/osciloscopio.js?v=4"></script>
-<script src="js/medida.js?v=4"></script>
-<script src="js/bancada.js?v=4"></script>
-<script src="js/motor.js?v=4"></script>
+
+<!-- celular em pé: o jogo é jogado só deitado (celular.js / estilo.css) -->
+<div class="aviso-girar" id="aviso-girar" role="alertdialog" aria-modal="true" aria-labelledby="aviso-girar-titulo" aria-describedby="aviso-girar-texto">
+  <div class="janela">
+    <svg viewBox="0 0 24 24" aria-hidden="true" shape-rendering="crispEdges" fill="currentColor">
+      <g class="celular-em-pe"><rect x="8" y="3" width="8" height="2"/><rect x="8" y="19" width="8" height="2"/><rect x="6" y="5" width="2" height="14"/><rect x="16" y="5" width="2" height="14"/><rect x="11" y="16" width="2" height="2"/></g>
+      <g class="celular-deitado"><rect x="5" y="6" width="14" height="2"/><rect x="5" y="16" width="14" height="2"/><rect x="3" y="8" width="2" height="8"/><rect x="19" y="8" width="2" height="8"/><rect x="15" y="11" width="2" height="2"/></g>
+    </svg>
+    <h2 id="aviso-girar-titulo">Vire o celular</h2>
+    <p id="aviso-girar-texto">O jogo é feito para jogar com o celular <strong>deitado</strong>.</p>
+    <button type="button" class="btn btn-rosa" id="btn-tela-cheia" hidden>Jogar em tela cheia</button>
+  </div>
+</div>
+<script src="js/arte.js?v=5"></script>
+<script src="js/pixel.js?v=5"></script>
+<script src="js/simulador.js?v=5"></script>
+<script src="js/historia.js?v=5"></script>
+<script src="js/desafios.js?v=5"></script>
+<script src="js/arduino.js?v=5"></script>
+<script src="js/pwm.js?v=5"></script>
+<script src="js/osciloscopio.js?v=5"></script>
+<script src="js/medida.js?v=5"></script>
+<script src="js/bancada.js?v=5"></script>
+<script src="js/motor.js?v=5"></script>
+<script src="js/celular.js?v=5"></script>
 </body>
 </html>
