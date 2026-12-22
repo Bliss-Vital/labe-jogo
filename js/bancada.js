@@ -131,10 +131,10 @@ const Bancada = (() => {
       s += `<text x="${BX + LARG - 8}" y="${info.y + 4}" font-size="13" font-weight="800" fill="${cor}" text-anchor="end">${info.sinal}</text>`;
     }
     for (let c = 0; c < COLS; c++) {
-      s += `<text x="${xCol(c)}" y="${Y_A - 14}" font-size="9" fill="#9a978e" text-anchor="middle">${c + 1}</text>`;
-      s += `<text x="${xCol(c)}" y="${yLinha(9) + 20}" font-size="9" fill="#9a978e" text-anchor="middle">${c + 1}</text>`;
+      s += `<text x="${xCol(c)}" y="${Y_A - 13}" font-size="12" font-weight="700" fill="#7d7a72" text-anchor="middle">${c + 1}</text>`;
+      s += `<text x="${xCol(c)}" y="${yLinha(9) + 21}" font-size="12" font-weight="700" fill="#7d7a72" text-anchor="middle">${c + 1}</text>`;
     }
-    for (let l = 0; l < 10; l++) s += `<text x="${BX + 12}" y="${yLinha(l) + 3.5}" font-size="10" fill="#9a978e" text-anchor="middle">${LINHAS[l]}</text>`;
+    for (let l = 0; l < 10; l++) s += `<text x="${BX + 12}" y="${yLinha(l) + 4.5}" font-size="13" font-weight="700" fill="#7d7a72" text-anchor="middle">${LINHAS[l]}</text>`;
     for (const f of furos.values()) if (!f.arduino) s += `<rect x="${f.x - 4.5}" y="${f.y - 4.5}" width="9" height="9" rx="2" fill="#3b3b3b"/>`;
     return s;
   }
@@ -194,7 +194,7 @@ const Bancada = (() => {
       <text x="150" y="220" font-size="17" font-family="ui-monospace,Consolas,monospace" fill="#69f0a5" text-anchor="end">${iTxt}</text>
       <g id="fonte-botao" style="cursor:pointer">
         <rect x="26" y="262" width="62" height="40" rx="9" fill="${ligada ? '#2fbf71' : '#5a5866'}" stroke="${ligada ? '#7ff0b0' : '#77758a'}" stroke-width="2"/>
-        <text x="57" y="287" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">${ligada ? 'LIGADA' : 'LIGAR'}</text>
+        <text x="57" y="288" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">${ligada ? 'LIGADA' : 'LIGAR'}</text>
       </g>
       <text x="${pos.x}" y="266" font-size="16" font-weight="800" fill="#ff8a8a" text-anchor="middle">+</text>
       <text x="${neg.x}" y="266" font-size="16" font-weight="800" fill="#aab" text-anchor="middle">−</text>
@@ -370,8 +370,8 @@ const Bancada = (() => {
         <rect x="${X + 24}" y="${Y0 + 100}" width="116" height="100" fill="transparent"/>
         <circle cx="${X + 82}" cy="${Y0 + 160}" r="36" fill="#5a5a64" stroke="${seletor ? '#ffd23f' : '#2b2b31'}" stroke-width="4"/>
         <path d="M${X + 82} ${Y0 + 160} L${X + (ohm ? 108 : 56)} ${Y0 + 134}" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
-        <text x="${X + 44}" y="${Y0 + 120}" font-size="${ohm ? 14 : 16}" font-weight="${ohm ? 400 : 800}" fill="${ohm ? '#ccc' : '#ffd23f'}" text-anchor="middle">V⎓</text>
-        <text x="${X + 128}" y="${Y0 + 120}" font-size="${ohm ? 16 : 14}" font-weight="${ohm ? 800 : 400}" fill="${ohm ? '#ffd23f' : '#ccc'}" text-anchor="middle">Ω</text>
+        <text x="${X + 44}" y="${Y0 + 120}" font-size="${ohm ? 17 : 19}" font-weight="${ohm ? 400 : 800}" fill="${ohm ? '#ccc' : '#ffd23f'}" text-anchor="middle">V⎓</text>
+        <text x="${X + 128}" y="${Y0 + 120}" font-size="${ohm ? 19 : 17}" font-weight="${ohm ? 800 : 400}" fill="${ohm ? '#ffd23f' : '#ccc'}" text-anchor="middle">Ω</text>
       </g>
       <text x="${X + 82}" y="${Y0 + 216}" font-size="12" fill="#ccc" text-anchor="middle">A</text>
       <circle cx="${com.x}" cy="${com.y}" r="10" fill="#111" stroke="#777" stroke-width="2"/>

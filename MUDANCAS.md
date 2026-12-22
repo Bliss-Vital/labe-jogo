@@ -6,6 +6,11 @@ que conferir no site: <https://bliss-vital.github.io/labe-jogo/>. O conteúdo de
 
 ## 21/12/2026
 
+- **Auditoria de layout:** conferimos 3.283 telas no computador e no celular. Corrigido: no celular, a
+  pergunta do quiz não some mais, as falas longas não ficam embaixo do "toque para continuar", o código do
+  Arduino deixa o Conferir à vista e a bancada não corta a dica; no computador com tela menor, a bancada, a
+  abertura, o certificado e o resistor cabem sem rolar; letras da protoboard e do multímetro maiores.
+- **Roteiro de novas fases:** proposta de 6 oficinas novas de Arduino em `docs/roteiro-novas-fases.md`.
 - **Celular só deitado:** com o celular em pé aparece o aviso "Vire o celular". Deitado, nenhuma tela
   precisa passar o dedo: o mapa das oficinas virou um carrossel com setas, a abertura, a escolha e o
   certificado ficaram em duas colunas, e a bancada tem abas (Dica, Peças, Ações, Conferir) à direita.

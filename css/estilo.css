@@ -153,8 +153,8 @@ h1, h2, h3 { font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: .0
 .cartao-oficina.feita .status { color: var(--ok); }
 .cartao-oficina.cartao-chefao:not(:disabled) { background: #fff0d2; border-color: #8f1f2a; box-shadow: inset 0 0 0 var(--px) #f6c38a, var(--sombra); }
 .cartao-oficina.cartao-chefao:not(:disabled) .num { color: #c0392b; }
-.estrelas { color: #f2b21b; letter-spacing: 2px; font-size: 1.1rem; }
-.estrelas .apagada { color: #d8cbe3; }
+.estrelas { color: #f2b21b; letter-spacing: 2px; font-size: 1.1rem; text-shadow: 1px 0 #7a4f00, -1px 0 #7a4f00, 0 1px #7a4f00, 0 -1px #7a4f00; } /* contorno: a estrela acesa aparece no fundo claro */
+.estrelas .apagada { color: #d8cbe3; text-shadow: none; }
 .mapa-rodape { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
 .mapa-rodape .btn-link { color: var(--lilas); }
 
@@ -228,7 +228,7 @@ h1, h2, h3 { font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: .0
 .pwm-faixa { position: absolute; top: 0; bottom: 0; background: #8de0a8; }
 .pwm-agulha { position: absolute; top: -7px; bottom: -7px; width: 4px; margin-left: -2px; background: var(--rosa-escuro); }
 .pwm-marca { position: absolute; top: 100%; margin-top: 4px; transform: translateX(-50%); font-size: .75rem; color: var(--tinta-suave); }
-.pwm-marca:first-of-type { transform: none; }
+.pwm-agulha + .pwm-marca { transform: none; } /* a do 0% (o primeiro span é a faixa) */
 .pwm-marca:last-of-type { transform: translateX(-100%); }
 .pwm-dica { margin: 0; min-height: 1.4em; font-weight: 600; color: var(--tinta); }
 .pwm-dica.certo { color: var(--ok); }
@@ -372,7 +372,7 @@ h1, h2, h3 { font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: .0
 .painel-codigo h3 { font-size: 1.05rem; color: #7fe3e8; font-weight: 600; }
 .painel-ajuda { margin: 0; font-size: .88rem; color: #b7d9dc; line-height: 1.4; }
 .editor-arduino { background: #0f1f24; border: 3px solid #0a1417; font-family: var(--f-mono); font-size: .82rem; color: #e6f2f3; overflow-x: auto; }
-.editor-topo { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; background: #00979d; color: #fff; font-family: var(--f-pixel); font-weight: 600; font-size: .9rem; }
+.editor-topo { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; background: #00777c; color: #fff; font-family: var(--f-pixel); font-weight: 600; font-size: .9rem; }
 .rodando .estado-placa { color: #d4ffcf; }
 .funcao { padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
 .funcao + .funcao { border-top: 2px dashed #24434b; }
@@ -429,6 +429,84 @@ h1, h2, h3 { font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: .0
 .certificado ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 .certificado li { font-weight: 600; }
 .certificado .data { color: var(--tinta-suave); font-size: .95rem; }
+
+/* computador (mouse, a partir de 901 px): a bancada cabe na janela sem rolar a página.
+   A placa encolhe para caber na altura; dica e botões ficam fixos e só a gaveta rola por dentro */
+@media (min-width: 901px) and (pointer: fine) {
+  #tela-bancada { overflow: hidden; }
+  .bancada-corpo, .bancada-corpo.com-codigo { flex: 1; min-height: 0; align-items: stretch; grid-template-rows: minmax(0, 1fr); }
+  .bancada-area { min-height: 0; }
+  .placa-rolagem { flex: 1; min-height: 0; overflow: hidden; container-type: size; display: grid; place-items: center; }
+  #placa { width: min(100cqw, 100cqh * var(--proporcao, 1.86)); min-width: 0; }
+  .bancada-status { flex: none; }
+  .bancada-lateral { min-height: 0; }
+  .dica-monitora, .acoes { flex: none; }
+  .dica-monitora { max-height: 40%; overflow-y: auto; }
+  .gaveta { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  .painel-codigo { min-height: 0; overflow-y: auto; }
+}
+@media (min-width: 901px) and (max-width: 1250px) and (pointer: fine) {
+  .bancada-corpo.com-codigo { grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); }
+}
+/* computador grande (Full HD ou mais): letras, fala e painéis crescem junto com a tela */
+@media (min-width: 1700px) and (min-height: 1000px) and (pointer: fine) {
+  html { font-size: 20px; }
+  body { font-size: 21px; }
+  .caixa-dialogo { width: min(1240px, calc(100% - 32px)); }
+  .bancada-corpo { grid-template-columns: minmax(0, 1fr) 390px; }
+  .bancada-corpo.com-codigo { grid-template-columns: minmax(0, 1fr) minmax(420px, 480px) 360px; }
+  .btn-icone { width: 48px; height: 48px; }
+  .btn-icone svg { width: 24px; height: 24px; }
+  .linha-codigo .ctrl button { width: 26px; height: 26px; font-size: .75rem; }
+  .dialogo-opcoes { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .opcao-icone, .opcao-icone img, .opcao-icone svg { width: 120px; }
+  .opcao-icone { height: 100px; }
+}
+/* computador baixo (até 900 px de altura): abertura e certificado mais largos e em duas colunas, para caber sem rolar */
+@media (max-height: 900px) and (min-width: 901px) and (pointer: fine) {
+  .janela-abertura { width: min(920px, 100%); gap: 10px; padding: 20px 28px; }
+  .janela-abertura .logo { font-size: 4.4rem; }
+  .janela-abertura .convite { max-width: 70ch; }
+  .janela-abertura .passos-jogo { grid-template-columns: 1fr 1fr; margin: 0; }
+  .janela-abertura .acoes-abertura { gap: 6px; }
+}
+/* certificado no computador: duas colunas (a lista de oficinas à direita), cabe sem rolar */
+@media (min-width: 901px) and (pointer: fine) {
+  .certificado {
+    width: min(1000px, 100%); padding: 20px 28px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: 28px; row-gap: 8px; align-items: center; justify-items: center;
+  }
+  .certificado > * { grid-column: 1; }
+  .certificado .logo { font-size: 4rem; }
+  .certificado .nome { font-size: 2.4rem; }
+  .certificado > p:nth-of-type(2), .certificado ul { grid-column: 2; justify-self: stretch; }
+  .certificado > p:nth-of-type(2) { grid-row: 1 / span 2; align-self: end; text-align: left; }
+  .certificado ul { grid-row: 3 / span 5; align-self: start; text-align: left; }
+}
+/* computador baixo: no "monte o resistor", a tabela de cores fica ao lado das faixas (sem rolar a janela) */
+@media (max-height: 900px) and (min-width: 901px) and (pointer: fine) {
+  .cena-ilustracao.alta:has(.monta-resistor) { width: min(1120px, calc(100% - 32px)); }
+  .monta-resistor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 12px 20px; align-items: center; justify-items: center; }
+  .monta-resistor > :not(.tabela-cores) { grid-column: 1; }
+  .monta-resistor > svg { max-height: 20cqh; }
+  .monta-resistor .tabela-cores { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
+  .monta-resistor .tabela-cores svg { max-height: calc(100cqh - 80px); width: 100%; }
+  .pwm { gap: 6px; }
+  .pwm-pista { width: min(100%, 62cqh); }
+  .pwm-grafico { width: min(100%, 76cqh); }
+}
+/* computador baixo: ações e gaveta mais compactas para sobrar lugar para as peças */
+@media (max-height: 800px) and (min-width: 901px) and (pointer: fine) {
+  .bancada-corpo { padding: 12px 16px; gap: 12px; }
+  .bancada-lateral { gap: 10px; }
+  .acoes { gap: 6px; }
+  .acoes .btn { padding: 6px 12px; }
+  .acao { padding: 6px 9px; }
+  .gaveta { padding: 8px 12px; gap: 6px; }
+  .painel-codigo { padding: 8px 10px; gap: 6px; }
+  .painel-codigo h3 { display: none; }
+  .bancada-area { padding: 8px 10px; gap: 6px; }
+}
 
 /* ------------------------------------------------------------ telas menores */
 @media (max-width: 1250px) {
@@ -531,7 +609,7 @@ h1, h2, h3 { font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: .0
   .com-icones .opcao-icone { height: 54px; }
   .opcao { padding: 8px 10px; }
   .cena-ilustracao, .cena-ilustracao.alta { left: max(8px, env(safe-area-inset-left)); right: 8px; width: auto; padding: 6px; max-height: calc(100% - 16px); }
-  .cena-ilustracao svg { max-height: calc(100cqh - 32px); }
+  .cena-ilustracao svg { max-height: calc(100cqh - 40px); } /* 16 de margem + 12 de padding + 8 de borda + folga */
   .cena-ilustracao.alta svg.med-svg { min-width: 0; max-height: calc(100cqh - 90px); }
   .cena-palco.com-chefao .cena-ilustracao { top: calc(50% + 22px); max-height: calc(100% - 60px); }
   .chefao { top: 6px; padding: 4px 8px 6px; }
@@ -745,7 +823,7 @@ h1, h2, h3 { font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: .0
   }
   .codigo-topo-celular { display: flex; gap: 8px; align-items: center; grid-column: 1; grid-row: 2; }
   .codigo-topo-celular .btn { min-height: 44px; padding: 2px 14px; font-size: 1rem; }
-  .codigo-topo-celular #btn-enviar-celular { margin-left: auto; background: var(--ok); }
+  .codigo-topo-celular #btn-enviar-celular { margin-left: auto; background: #157a46; } /* verde mais escuro: letra branca legível */
   .painel-codigo h3, .painel-ajuda { display: none; }
   .editor-arduino { display: contents; }
   .funcao { background: #0f1f24; border: 3px solid #0a1417; min-height: 0; overflow: hidden; }
@@ -775,6 +853,50 @@ h1, h2, h3 { font-weight: 700; text-wrap: balance; margin: 0; letter-spacing: .0
   .modal-cartao p { line-height: 1.4; font-size: .95rem; }
   .modal-cartao .palco-mini { zoom: .6; }
   .modal-cartao .estrelas { font-size: 1.6rem; }
+}
+
+/* celular deitado: a fala não rola mais como um todo. O nome fica em cima; o texto usa a altura que sobra
+   (rola só ele, se for muito longo); pergunta, opções, retorno e "toque para continuar" ficam cada um na sua linha */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  #tela-cena .caixa-dialogo { overflow: clip; grid-template-rows: auto minmax(0, 1fr) auto auto auto; padding-bottom: 6px; }
+  .dialogo-retrato, .dialogo-nome { grid-row: 1; }
+  .dialogo-texto { grid-row: 2; min-height: 0; overflow-y: auto; font-size: .9375rem; line-height: 1.4; overscroll-behavior: contain; }
+  .dialogo-opcoes { grid-row: 3; }
+  .dialogo-feedback { grid-row: 4; }
+  .dialogo-seta { grid-row: 5; grid-column: 1 / -1; position: static; justify-self: end; font-size: .875rem; line-height: 1.3; margin-top: 2px; }
+  /* pergunta: ela fica fixa em cima; as opções (2 colunas) ocupam o resto e, se faltar lugar, só elas rolam */
+  #tela-cena .caixa-dialogo:has(.dialogo-opcoes:not(:empty)) { grid-template-rows: auto auto minmax(0, 1fr) auto auto; padding-bottom: 6px; }
+  .caixa-dialogo:has(.dialogo-opcoes:not(:empty)) .dialogo-texto { overflow: visible; }
+  .dialogo-opcoes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; min-height: 0; overflow-y: auto; align-content: start; padding: 0 4px 4px 0; }
+  .dialogo-opcoes:has(.certa) { grid-template-columns: minmax(0, 1fr); }
+  .opcao { font-size: .875rem; padding: 4px 8px; }
+  .dialogo-feedback { font-size: .875rem; }
+
+  /* bancada: na gaveta da dica, retrato e nome em cima e o texto embaixo na largura toda (rola se for longo) */
+  .dica-monitora { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .dica-monitora > div:last-child { display: contents; }
+  .dica-avatar { grid-row: 1; grid-column: 1; }
+  .dica-nome { grid-row: 1; grid-column: 2; align-self: center; }
+  .dica-texto { grid-row: 2; grid-column: 1 / -1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  /* peças: a gaveta rola se não couber */
+  .gaveta { overflow-y: auto; overscroll-behavior: contain; }
+  /* com a gaveta aberta, a instrução embaixo da placa não passa por trás dela */
+  #tela-bancada:is([data-aba="dica"], [data-aba="pecas"], [data-aba="acoes"]) .bancada-status { margin-right: calc(min(250px, 36vw) + 4px); }
+
+  /* código do Arduino: cobre só a placa (a barra com o objetivo e as abas com o Conferir continuam à vista);
+     cada função rola por dentro se o programa for longo */
+  #tela-bancada[data-aba="codigo"] .painel-codigo:not([hidden]) {
+    position: absolute; inset: 6px calc(72px + 12px + env(safe-area-inset-right)) 6px max(6px, env(safe-area-inset-left)); z-index: 6; padding: 6px;
+  }
+  #tela-bancada[data-aba="codigo"] .bancada-area { visibility: hidden; }
+  .funcao { overflow-y: auto; overscroll-behavior: contain; }
+  /* os botões ▲ ▼ ✕ aparecem só na linha tocada: assim cada linha ocupa uma altura só */
+  .linha-codigo:not(:focus-within) .ctrl { display: none; }
+
+  /* chefão: a barra de vida fica no alto e a ilustração começa embaixo dela (sem cobrir) */
+  .cena-palco.com-chefao .cena-ilustracao { top: auto; bottom: 4px; transform: none; max-height: calc(100% - 50px); }
+  .osc-sinal { display: none; } /* "CH1 · gerador 250 Hz": no celular só a luz e o estado do trigger */
+  .osc-dica { font-size: .875rem; line-height: 1.3; }
 }
 
 /* celular deitado e baixinho (até 400 px de altura): menos texto na abertura; com o teclado aberto, a escolha encolhe */

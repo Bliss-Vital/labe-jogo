@@ -287,6 +287,7 @@ const Som = (() => {
   function digitar(alvo, html, aoTerminar) {
     if (digitacao) digitacao.parar();
     alvo.innerHTML = html;
+    alvo.scrollTop = 0;
     const nos = [];
     const w = document.createTreeWalker(alvo, NodeFilter.SHOW_TEXT);
     while (w.nextNode()) nos.push(w.currentNode);
@@ -304,6 +305,7 @@ const Som = (() => {
         nos[ni].textContent = textos[ni].slice(0, ci);
         if (ci >= textos[ni].length) { ni++; ci = 0; }
       }
+      if (alvo.scrollHeight > alvo.clientHeight + 1) alvo.scrollTop = alvo.scrollHeight; // celular: a fala longa rola sozinha
       if (++passos % 3 === 0) Som.tocar('letra');
       timer = setTimeout(passo, 22);
     };
@@ -433,7 +435,8 @@ const Som = (() => {
       fb.className = 'dialogo-feedback errado';
       fb.innerHTML = '✘ ' + formatar(o.resposta || 'Ainda não... tenta outra!');
     }
-    fb.scrollIntoView({ block: 'nearest' });
+    // no celular deitado a caixa não rola (overflow: clip): a pergunta fica à vista
+    if (getComputedStyle($('#caixa-dialogo')).overflowY !== 'clip') fb.scrollIntoView({ block: 'nearest' });
   }
 
   // ---------------------------------------------------------------- minijogo: monte o resistor
