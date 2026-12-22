@@ -25,6 +25,7 @@
   function entrarTelaCheia() {
     const raiz = document.documentElement;
     if (document.fullscreenElement || !raiz.requestFullscreen) return;
+    if (navigator.userActivation && !navigator.userActivation.isActive) return; // só dentro de um toque de verdade
     try {
       const p = raiz.requestFullscreen({ navigationUI: 'hide' });
       if (p && p.catch) p.catch(() => { /* recusou (iPhone, por exemplo) */ });

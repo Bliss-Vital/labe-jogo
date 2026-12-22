@@ -174,7 +174,10 @@ const MinijogoPWM = (() => {
     ctxPista = painel.querySelector('.pwm-pista').getContext('2d');
     ctxGrafico = painel.querySelector('.pwm-grafico').getContext('2d');
     const botao = painel.querySelector('.pwm-botao');
-    botao.addEventListener('pointerdown', ev => { botao.setPointerCapture(ev.pointerId); apertar(ev); });
+    botao.addEventListener('pointerdown', ev => {
+      try { botao.setPointerCapture(ev.pointerId); } catch (e) { /* o ponteiro já sumiu (toque cancelado): segue sem captura */ }
+      apertar(ev);
+    });
     botao.addEventListener('pointerup', soltar);
     botao.addEventListener('pointercancel', soltar);
     botao.addEventListener('lostpointercapture', soltar);
